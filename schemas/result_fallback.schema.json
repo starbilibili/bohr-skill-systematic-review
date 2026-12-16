@@ -1,0 +1,291 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "case_id",
+    "status",
+    "main_result",
+    "protocol",
+    "criteria_version",
+    "criteria_sha256",
+    "prisma_flow",
+    "dual_screening_stats",
+    "evidence_matrix",
+    "quality_appraisals",
+    "sensitivity_analysis",
+    "claims",
+    "conflicts",
+    "gaps",
+    "sources",
+    "uncertainty",
+    "change_records"
+  ],
+  "properties": {
+    "case_id": {},
+    "status": {
+      "enum": [
+        "complete",
+        "partial"
+      ]
+    },
+    "main_result": {},
+    "protocol": {
+      "type": "object"
+    },
+    "criteria_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "criteria_sha256": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prisma_flow": {
+      "type": "object"
+    },
+    "dual_screening_stats": {
+      "type": "object"
+    },
+    "evidence_matrix": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "minItems": 1
+    },
+    "quality_appraisals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "record_id",
+          "study_cluster_id",
+          "appraisal_tool",
+          "domains",
+          "overall_quality"
+        ],
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "study_cluster_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "appraisal_tool": {
+            "type": "string",
+            "minLength": 1
+          },
+          "domains": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "domain_id",
+                "rating",
+                "anchor",
+                "quote",
+                "justification"
+              ],
+              "properties": {
+                "domain_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "rating": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "anchor": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "quote": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "justification": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "end_anchor": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "minItems": 1
+          },
+          "overall_quality": {
+            "enum": [
+              "high",
+              "moderate",
+              "low"
+            ]
+          },
+          "override_rationale": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "minItems": 0
+    },
+    "sensitivity_analysis": {
+      "type": "object",
+      "required": [
+        "direction_robust",
+        "retained_records",
+        "excluded_low_quality_records",
+        "downgraded_claims",
+        "impact_summary"
+      ],
+      "properties": {
+        "direction_robust": {
+          "type": "boolean"
+        },
+        "retained_records": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "excluded_low_quality_records": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "downgraded_claims": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "impact_summary": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "subquestion",
+          "text",
+          "kind",
+          "strength",
+          "rationale",
+          "boundary",
+          "quality_impact",
+          "citations"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^C[0-9]+$"
+          },
+          "subquestion": {
+            "type": "string",
+            "pattern": "^Q[0-9]+$"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "fact",
+              "inference",
+              "unknown"
+            ]
+          },
+          "strength": {
+            "enum": [
+              "high",
+              "moderate",
+              "low"
+            ]
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 1
+          },
+          "boundary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "quality_impact": {
+            "type": "string",
+            "minLength": 1
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "record_id",
+                "anchor",
+                "quote"
+              ],
+              "properties": {
+                "record_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "anchor": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "quote": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "end_anchor": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "minItems": 1
+          },
+          "independence": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "minItems": 0
+    },
+    "conflicts": {
+      "type": "array"
+    },
+    "gaps": {
+      "type": "array"
+    },
+    "sources": {
+      "type": "array"
+    },
+    "uncertainty": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "change_records": {
+      "type": "array"
+    }
+  }
+}

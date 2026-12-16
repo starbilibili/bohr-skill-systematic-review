@@ -1,0 +1,221 @@
+{
+  "notice": "Adapted review prompts. Not validated scores or official instruments.",
+  "rules": {
+    "critical_high": "low",
+    "high_risk_count_for_low": 2,
+    "all_low_risk": "high",
+    "otherwise": "moderate"
+  },
+  "scales": {
+    "RoB_2": {
+      "aliases": [
+        "Cochrane RoB 2",
+        "RoB 2.0",
+        "Risk of Bias 2",
+        "Risk of Bias 2.0"
+      ],
+      "design_pattern": "randomi[sz]ed|\\brcts?\\b|随机",
+      "domains": [
+        {
+          "domain_id": "D1",
+          "definition": "随机过程与分配隐藏",
+          "critical": true
+        },
+        {
+          "domain_id": "D2",
+          "definition": "偏离预定干预",
+          "critical": true
+        },
+        {
+          "domain_id": "D3",
+          "definition": "结局缺失",
+          "critical": true
+        },
+        {
+          "domain_id": "D4",
+          "definition": "结局测量盲法与一致性",
+          "critical": true
+        },
+        {
+          "domain_id": "D5",
+          "definition": "选择性报告",
+          "critical": true
+        }
+      ]
+    },
+    "NOS_Cohort_CaseControl": {
+      "aliases": [
+        "NOS",
+        "Newcastle-Ottawa Scale",
+        "Newcastle Ottawa"
+      ],
+      "design_pattern": "cohort|case[ _-]?control|队列|病例对照",
+      "domains": [
+        {
+          "domain_id": "D1",
+          "definition": "人群选择、暴露确认和对照来源",
+          "critical": true
+        },
+        {
+          "domain_id": "D2",
+          "definition": "匹配与关键混杂调整",
+          "critical": true
+        },
+        {
+          "domain_id": "D3",
+          "definition": "结局或暴露测量及随访完整性",
+          "critical": true
+        }
+      ]
+    },
+    "QUADAS_2": {
+      "aliases": [
+        "QUADAS-2"
+      ],
+      "design_pattern": "diagnostic|诊断",
+      "domains": [
+        {
+          "domain_id": "D1",
+          "definition": "患者选择及适用性",
+          "critical": true
+        },
+        {
+          "domain_id": "D2",
+          "definition": "待评价试验与阈值",
+          "critical": true
+        },
+        {
+          "domain_id": "D3",
+          "definition": "参考标准及盲法",
+          "critical": true
+        },
+        {
+          "domain_id": "D4",
+          "definition": "流程与时间间隔",
+          "critical": true
+        }
+      ]
+    },
+    "AMSTAR_2": {
+      "aliases": [
+        "AMSTAR 2"
+      ],
+      "design_pattern": "systematic review|meta.analysis|系统综述",
+      "domains": [
+        {
+          "domain_id": "D1",
+          "definition": "问题要素",
+          "critical": false
+        },
+        {
+          "domain_id": "D2",
+          "definition": "先验方案",
+          "critical": true
+        },
+        {
+          "domain_id": "D3",
+          "definition": "设计选择理由",
+          "critical": false
+        },
+        {
+          "domain_id": "D4",
+          "definition": "检索覆盖",
+          "critical": true
+        },
+        {
+          "domain_id": "D5",
+          "definition": "重复筛选",
+          "critical": false
+        },
+        {
+          "domain_id": "D6",
+          "definition": "重复提取",
+          "critical": false
+        },
+        {
+          "domain_id": "D7",
+          "definition": "排除清单与理由",
+          "critical": true
+        },
+        {
+          "domain_id": "D8",
+          "definition": "研究描述",
+          "critical": false
+        },
+        {
+          "domain_id": "D9",
+          "definition": "偏倚评价",
+          "critical": true
+        },
+        {
+          "domain_id": "D10",
+          "definition": "原研究资助",
+          "critical": false
+        },
+        {
+          "domain_id": "D11",
+          "definition": "合并方法适当性",
+          "critical": true
+        },
+        {
+          "domain_id": "D12",
+          "definition": "偏倚影响分析",
+          "critical": false
+        },
+        {
+          "domain_id": "D13",
+          "definition": "解释中考虑偏倚",
+          "critical": true
+        },
+        {
+          "domain_id": "D14",
+          "definition": "异质性解释",
+          "critical": false
+        },
+        {
+          "domain_id": "D15",
+          "definition": "发表偏倚",
+          "critical": true
+        },
+        {
+          "domain_id": "D16",
+          "definition": "利益冲突",
+          "critical": false
+        }
+      ]
+    },
+    "Empirical_Benchmark": {
+      "aliases": [
+        "Empirical Benchmark"
+      ],
+      "design_pattern": ".*",
+      "domains": [
+        {
+          "domain_id": "D1",
+          "definition": "对象与场景代表性",
+          "critical": false
+        },
+        {
+          "domain_id": "D2",
+          "definition": "测量或基准有效性",
+          "critical": true
+        },
+        {
+          "domain_id": "D3",
+          "definition": "混杂及边界控制",
+          "critical": true
+        },
+        {
+          "domain_id": "D4",
+          "definition": "样本量与时间窗",
+          "critical": false
+        },
+        {
+          "domain_id": "D5",
+          "definition": "数据及报告透明度",
+          "critical": false
+        }
+      ]
+    }
+  }
+}

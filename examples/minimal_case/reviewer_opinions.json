@@ -1,0 +1,12 @@
+{
+  "synthetic": true,
+  "opinions": [
+    {
+      "record_id": "R03",
+      "reviewer_a": "advance_to_fulltext",
+      "reviewer_b": "exclude_r1",
+      "disagreement": true,
+      "human": false
+    }
+  ]
+}

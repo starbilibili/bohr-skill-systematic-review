@@ -1,0 +1,4 @@
+Title: Eastern lawn comparison
+Abstract: Campus tree shade and open surface temperatures compared.
+Methods: One campus, uncalibrated sensors, unmatched soil, two summer days, no logs.
+Results: Tree shade increased noon surface temperature by 1 C.

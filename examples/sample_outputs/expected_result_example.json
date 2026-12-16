@@ -1,0 +1,1395 @@
+{
+  "_example_notice": "ILLUSTRATIVE_SYNTHETIC_EXAMPLE_ONLY",
+  "case_id": "synthetic-courtyard",
+  "question": "在模拟校园中，树荫相对露天能否降低午间地表温度，证据能外推到冬季吗？",
+  "main_result": "# 校园树荫与午间地表温度\n\n本地合成案例。按预定条件核对配对场地、反向结果与季节边界。\n\n\n## Verified claims · 核验句链\n- 两份匹配地面且校准仪器的夏季报告记录了午间降温。 [C01] S01:p1:l6 S06:p1:l4\n- 东侧草坪记录到午间升温 1 摄氏度。 [C02] S03:p1:l4\n- 无法从纳入的夏季测量确定冬季效果。 [C03] S01:p1:l5 S06:p1:l3",
+  "sources": [
+    {
+      "source_id": "S01",
+      "path": "sources/S01.md",
+      "backend": "utf-8-sig",
+      "sha256": "d67e9de150f21aabc884dc256abaaa902ec7bb806552ac4df43814052d960f4b",
+      "years": [
+        "2024"
+      ],
+      "dois": [],
+      "types": [
+        "field"
+      ],
+      "titles": [
+        "Courtyard shade trial"
+      ]
+    },
+    {
+      "source_id": "S02",
+      "path": "sources/S02.txt",
+      "backend": "utf-8-sig",
+      "sha256": "16c742482f990dec96371401dfdec1726d5a71151b9642f220fcd8e381a48e92",
+      "years": [
+        "2023"
+      ],
+      "dois": [],
+      "types": [],
+      "titles": [
+        "Courtyard shade trial"
+      ]
+    },
+    {
+      "source_id": "S03",
+      "path": "sources/S03.txt",
+      "backend": "utf-8-sig",
+      "sha256": "b1f57a68788d3b9479586b5706303cbad87ac8e7b7d67d6555e45eb2a314fd4f",
+      "years": [],
+      "dois": [],
+      "types": [],
+      "titles": [
+        "Eastern lawn comparison"
+      ]
+    },
+    {
+      "source_id": "S04",
+      "path": "sources/S04.bib",
+      "backend": "utf-8-sig",
+      "sha256": "e8c9ade8f57f998326e15a1590c3a9f8d49a0d5d98a56e94e48c62416b605782",
+      "years": [
+        "2024"
+      ],
+      "dois": [],
+      "types": [],
+      "titles": [
+        "Indoor shade and classroom lighting"
+      ]
+    },
+    {
+      "source_id": "S05",
+      "path": "sources/S05.csv",
+      "backend": "utf-8-sig",
+      "sha256": "14a40072e48931e46e871d5dc166a148b93cce18ef735316a06f2e6c81ade839",
+      "years": [],
+      "dois": [],
+      "types": [],
+      "titles": []
+    },
+    {
+      "source_id": "S06",
+      "path": "sources/S06.txt",
+      "backend": "utf-8-sig",
+      "sha256": "596bf2bce32a52d604212b1cfa727af3a34fd8800cdbf4498f7bdeb336d6bde6",
+      "years": [],
+      "dois": [],
+      "types": [],
+      "titles": [
+        "South court"
+      ]
+    },
+    {
+      "source_id": "S07",
+      "path": "sources/S07.md",
+      "backend": "utf-8-sig",
+      "sha256": "f3e801758a7b4d54fcc35088317deb2e4b25103fc981b8e74c5335543f4dbfac",
+      "years": [],
+      "dois": [],
+      "types": [],
+      "titles": [
+        "Winter field note"
+      ]
+    },
+    {
+      "source_id": "S08",
+      "path": "sources/S08.txt",
+      "backend": "utf-8-sig",
+      "sha256": "f66134cd1fe7aee0cb24a5eac5e56af0c104a36cf7405b3ddca334511c17955d",
+      "years": [],
+      "dois": [],
+      "types": [],
+      "titles": [
+        "Urban art"
+      ]
+    },
+    {
+      "source_id": "S09",
+      "path": "sources/S09.txt",
+      "backend": "utf-8-sig",
+      "sha256": "a0974b1d2e04a549c47755986af2c413c59fba9cd6ccce67d40c2558bc083877",
+      "years": [],
+      "dois": [],
+      "types": [],
+      "titles": [
+        "Planned monitoring"
+      ]
+    }
+  ],
+  "protocol": {
+    "question": "在模拟校园中，树荫相对露天能否降低午间地表温度，证据能外推到冬季吗？",
+    "question_decomposition": {
+      "framework": "PICO",
+      "elements": {
+        "P": "campus",
+        "I": "tree shade",
+        "C": "open",
+        "O": "temperature"
+      }
+    },
+    "prospective_protocol": [
+      {
+        "strategy_id": "DB01",
+        "database": "Scopus",
+        "fields": [
+          "TITLE-ABS-KEY"
+        ],
+        "query_string": "TITLE-ABS-KEY((\"tree shade\" OR canopy) AND (temperature OR thermal) AND (campus OR school))",
+        "boolean_blocks": [
+          {
+            "concept": "I",
+            "controlled_terms": [],
+            "synonyms": [
+              "tree shade",
+              "canopy"
+            ],
+            "field_tag": "TITLE-ABS-KEY",
+            "intent": "树冠遮蔽"
+          },
+          {
+            "concept": "O",
+            "controlled_terms": [],
+            "synonyms": [
+              "temperature",
+              "thermal"
+            ],
+            "field_tag": "TITLE-ABS-KEY",
+            "intent": "温度结局"
+          },
+          {
+            "concept": "P",
+            "controlled_terms": [],
+            "synonyms": [
+              "campus",
+              "school"
+            ],
+            "field_tag": "TITLE-ABS-KEY",
+            "intent": "校园范围"
+          }
+        ],
+        "time_window": "all years",
+        "languages": [
+          "all"
+        ],
+        "executed": false,
+        "hits": null,
+        "execution_note": "Prospective only. No database access."
+      },
+      {
+        "strategy_id": "DB02",
+        "database": "Web of Science",
+        "fields": [
+          "TS"
+        ],
+        "query_string": "TS=((\"tree shade\" OR canopy) AND (temperature OR thermal) AND (campus OR school))",
+        "boolean_blocks": [
+          {
+            "concept": "I",
+            "controlled_terms": [],
+            "synonyms": [
+              "tree shade",
+              "canopy"
+            ],
+            "field_tag": "TS",
+            "intent": "树冠遮蔽"
+          },
+          {
+            "concept": "O",
+            "controlled_terms": [],
+            "synonyms": [
+              "temperature",
+              "thermal"
+            ],
+            "field_tag": "TS",
+            "intent": "温度结局"
+          },
+          {
+            "concept": "P",
+            "controlled_terms": [],
+            "synonyms": [
+              "campus",
+              "school"
+            ],
+            "field_tag": "TS",
+            "intent": "校园范围"
+          }
+        ],
+        "time_window": "all years",
+        "languages": [
+          "all"
+        ],
+        "executed": false,
+        "hits": null,
+        "execution_note": "Prospective only. No database access."
+      }
+    ],
+    "eligibility_criteria": {
+      "criteria_version": "v1.0",
+      "inclusion_clauses": [
+        {
+          "id": "I1",
+          "dimension": "场景",
+          "rule": "校园树荫与露天对照",
+          "operational_test": "题录明示校园树荫和露天，信息不足送全文"
+        },
+        {
+          "id": "I2",
+          "dimension": "结局",
+          "rule": "同步午间地表实测，全文可查",
+          "operational_test": "全文核对同日同一时刻传感器读数及温差"
+        }
+      ],
+      "exclusion_clauses": [
+        {
+          "id": "E1",
+          "dimension": "对象",
+          "rule": "对象不符",
+          "operational_test": "室内或绘画排除",
+          "priority": 4
+        },
+        {
+          "id": "E2",
+          "dimension": "设计",
+          "rule": "无实测或无午间数据",
+          "operational_test": "模拟、未采集、仅夜间均排除",
+          "priority": 3
+        },
+        {
+          "id": "E3",
+          "dimension": "版本",
+          "rule": "同一报告或早期版本",
+          "operational_test": "题名和场地重合时保留正式版或首条",
+          "priority": 2
+        },
+        {
+          "id": "E4",
+          "dimension": "可得性",
+          "rule": "仅有摘要且无可读全文",
+          "operational_test": "仅摘要时不标已审",
+          "priority": 1
+        }
+      ],
+      "precedence_and_conflict_rules": "排除优先，数值越大越优先，保留次码。不限语言与年份。",
+      "criteria_changelog": []
+    },
+    "local_search_subquestions": [
+      {
+        "id": "Q01",
+        "question": "夏季午间方向？",
+        "target": "I/O",
+        "depends_on": [],
+        "queries": [
+          "tree shade",
+          "temperature",
+          "campus"
+        ],
+        "stop": "检完非书目行",
+        "wave": 1
+      },
+      {
+        "id": "Q02",
+        "question": "冬季可外推吗？",
+        "target": "P/O",
+        "depends_on": [
+          "Q01"
+        ],
+        "queries": [
+          "winter",
+          "Temperature",
+          "TREE SHADE"
+        ],
+        "stop": "核完冬季近似研究",
+        "wave": 2
+      }
+    ],
+    "criteria_sha256": "9022cd834cb64dfacd2e3d943c2180734213b19460c5a223c45337db696f2416",
+    "criteria_version": "v1.0",
+    "digest": "130cc6ec1c1edfb2e579dfb160a728d825cf306c7c78f72df3de891b2ee0d12d",
+    "waves": [
+      [
+        "Q01"
+      ],
+      [
+        "Q02"
+      ]
+    ],
+    "searches": [
+      {
+        "query": "tree shade",
+        "scope": [
+          "S01",
+          "S02",
+          "S03",
+          "S04",
+          "S05",
+          "S06",
+          "S07",
+          "S08",
+          "S09"
+        ],
+        "executed": true,
+        "consumers": [
+          "Q01",
+          "Q02"
+        ],
+        "matches": [
+          "S01:p1:l4",
+          "S01:p1:l6",
+          "S02:p1:l3",
+          "S03:p1:l2",
+          "S03:p1:l4",
+          "S05:p1:l2",
+          "S06:p1:l2",
+          "S06:p1:l4",
+          "S07:p1:l2",
+          "S08:p1:l2",
+          "S09:p1:l2"
+        ],
+        "sources": [
+          "S01",
+          "S02",
+          "S03",
+          "S05",
+          "S06",
+          "S07",
+          "S08",
+          "S09"
+        ]
+      },
+      {
+        "query": "temperature",
+        "scope": [
+          "S01",
+          "S02",
+          "S03",
+          "S04",
+          "S05",
+          "S06",
+          "S07",
+          "S08",
+          "S09"
+        ],
+        "executed": true,
+        "consumers": [
+          "Q01",
+          "Q02"
+        ],
+        "matches": [
+          "S01:p1:l4",
+          "S01:p1:l6",
+          "S03:p1:l2",
+          "S03:p1:l4",
+          "S06:p1:l4",
+          "S07:p1:l2",
+          "S09:p1:l2"
+        ],
+        "sources": [
+          "S01",
+          "S03",
+          "S06",
+          "S07",
+          "S09"
+        ]
+      },
+      {
+        "query": "campus",
+        "scope": [
+          "S01",
+          "S02",
+          "S03",
+          "S04",
+          "S05",
+          "S06",
+          "S07",
+          "S08",
+          "S09"
+        ],
+        "executed": true,
+        "consumers": [
+          "Q01"
+        ],
+        "matches": [
+          "S01:p1:l4",
+          "S01:p1:l5",
+          "S02:p1:l3",
+          "S03:p1:l2",
+          "S03:p1:l3",
+          "S05:p1:l2",
+          "S06:p1:l2",
+          "S07:p1:l2",
+          "S09:p1:l2"
+        ],
+        "sources": [
+          "S01",
+          "S02",
+          "S03",
+          "S05",
+          "S06",
+          "S07",
+          "S09"
+        ]
+      },
+      {
+        "query": "winter",
+        "scope": [
+          "S01",
+          "S02",
+          "S03",
+          "S04",
+          "S05",
+          "S06",
+          "S07",
+          "S08",
+          "S09"
+        ],
+        "executed": true,
+        "consumers": [
+          "Q02"
+        ],
+        "matches": [
+          "S05:p1:l2",
+          "S07:p1:l1",
+          "S07:p1:l2",
+          "S07:p1:l3"
+        ],
+        "sources": [
+          "S05",
+          "S07"
+        ]
+      }
+    ],
+    "requested": 6,
+    "executed": 4,
+    "deduplicated": 2,
+    "hits": {
+      "Q01": [
+        "S01",
+        "S02",
+        "S03",
+        "S05",
+        "S06",
+        "S07",
+        "S08",
+        "S09"
+      ],
+      "Q02": [
+        "S05",
+        "S07",
+        "S01",
+        "S03",
+        "S06",
+        "S09",
+        "S02",
+        "S08"
+      ]
+    },
+    "blocking_issues": [],
+    "advisory_issues": []
+  },
+  "criteria_version": "v1.0",
+  "criteria_sha256": "9022cd834cb64dfacd2e3d943c2180734213b19460c5a223c45337db696f2416",
+  "eligibility_criteria": {
+    "criteria_version": "v1.0",
+    "inclusion_clauses": [
+      {
+        "id": "I1",
+        "dimension": "场景",
+        "rule": "校园树荫与露天对照",
+        "operational_test": "题录明示校园树荫和露天，信息不足送全文"
+      },
+      {
+        "id": "I2",
+        "dimension": "结局",
+        "rule": "同步午间地表实测，全文可查",
+        "operational_test": "全文核对同日同一时刻传感器读数及温差"
+      }
+    ],
+    "exclusion_clauses": [
+      {
+        "id": "E1",
+        "dimension": "对象",
+        "rule": "对象不符",
+        "operational_test": "室内或绘画排除",
+        "priority": 4
+      },
+      {
+        "id": "E2",
+        "dimension": "设计",
+        "rule": "无实测或无午间数据",
+        "operational_test": "模拟、未采集、仅夜间均排除",
+        "priority": 3
+      },
+      {
+        "id": "E3",
+        "dimension": "版本",
+        "rule": "同一报告或早期版本",
+        "operational_test": "题名和场地重合时保留正式版或首条",
+        "priority": 2
+      },
+      {
+        "id": "E4",
+        "dimension": "可得性",
+        "rule": "仅有摘要且无可读全文",
+        "operational_test": "仅摘要时不标已审",
+        "priority": 1
+      }
+    ],
+    "precedence_and_conflict_rules": "排除优先，数值越大越优先，保留次码。不限语言与年份。",
+    "criteria_changelog": []
+  },
+  "prospective_protocol": [
+    {
+      "strategy_id": "DB01",
+      "database": "Scopus",
+      "fields": [
+        "TITLE-ABS-KEY"
+      ],
+      "query_string": "TITLE-ABS-KEY((\"tree shade\" OR canopy) AND (temperature OR thermal) AND (campus OR school))",
+      "boolean_blocks": [
+        {
+          "concept": "I",
+          "controlled_terms": [],
+          "synonyms": [
+            "tree shade",
+            "canopy"
+          ],
+          "field_tag": "TITLE-ABS-KEY",
+          "intent": "树冠遮蔽"
+        },
+        {
+          "concept": "O",
+          "controlled_terms": [],
+          "synonyms": [
+            "temperature",
+            "thermal"
+          ],
+          "field_tag": "TITLE-ABS-KEY",
+          "intent": "温度结局"
+        },
+        {
+          "concept": "P",
+          "controlled_terms": [],
+          "synonyms": [
+            "campus",
+            "school"
+          ],
+          "field_tag": "TITLE-ABS-KEY",
+          "intent": "校园范围"
+        }
+      ],
+      "time_window": "all years",
+      "languages": [
+        "all"
+      ],
+      "executed": false,
+      "hits": null,
+      "execution_note": "Prospective only. No database access."
+    },
+    {
+      "strategy_id": "DB02",
+      "database": "Web of Science",
+      "fields": [
+        "TS"
+      ],
+      "query_string": "TS=((\"tree shade\" OR canopy) AND (temperature OR thermal) AND (campus OR school))",
+      "boolean_blocks": [
+        {
+          "concept": "I",
+          "controlled_terms": [],
+          "synonyms": [
+            "tree shade",
+            "canopy"
+          ],
+          "field_tag": "TS",
+          "intent": "树冠遮蔽"
+        },
+        {
+          "concept": "O",
+          "controlled_terms": [],
+          "synonyms": [
+            "temperature",
+            "thermal"
+          ],
+          "field_tag": "TS",
+          "intent": "温度结局"
+        },
+        {
+          "concept": "P",
+          "controlled_terms": [],
+          "synonyms": [
+            "campus",
+            "school"
+          ],
+          "field_tag": "TS",
+          "intent": "校园范围"
+        }
+      ],
+      "time_window": "all years",
+      "languages": [
+        "all"
+      ],
+      "executed": false,
+      "hits": null,
+      "execution_note": "Prospective only. No database access."
+    }
+  ],
+  "prisma_flow": {
+    "records_identified_total": 10,
+    "records_removed_before_screening_duplicates": 2,
+    "records_excluded_r1": 3,
+    "reports_sought_for_retrieval_r2": 5,
+    "reports_not_retrieved_fulltext_unavailable": 0,
+    "reports_excluded_r2": 2,
+    "reports_excluded_r2_duplicate": 0,
+    "reports_uncertain_r2": 0,
+    "studies_included_records": 3,
+    "studies_included_unique_clusters": 3,
+    "r1_exclusion_reasons": {
+      "E1": 2,
+      "E2": 1
+    },
+    "r2_exclusion_reasons": {
+      "E2": 2
+    }
+  },
+  "dual_screening_stats": {
+    "total_double_screened": 10,
+    "agreements": 9,
+    "disagreements": 1,
+    "agreement_rate": 0.9,
+    "paired_decision_agreement": 0.9,
+    "cohens_kappa": 0.84375
+  },
+  "evidence_matrix": [
+    {
+      "record_id": "R01",
+      "r1_decision": "advance_to_fulltext",
+      "r1_clauses": [
+        "I1"
+      ],
+      "r1_reason": "校园树荫温度比较，核读全文",
+      "r1_anchor": "S01:p1:l4",
+      "r1_quote": "Abstract: Paired campus tree shade and open ground temperatures fell in summer.",
+      "screening_mode": "dual_perspective_agent",
+      "reviewer_a": {
+        "perspective": "scope",
+        "decision": "advance_to_fulltext",
+        "clause_id": "I1",
+        "note": "按研究对象检查，校园树荫温度比较，核读全文"
+      },
+      "reviewer_b": {
+        "perspective": "design",
+        "decision": "advance_to_fulltext",
+        "clause_id": "I1",
+        "note": "按设计与版本检查，校园树荫温度比较，核读全文"
+      },
+      "r2_status": "assessed",
+      "r2_decision": "include",
+      "r2_clauses": [
+        "I1",
+        "I2"
+      ],
+      "r2_reason": "具备午间温差实测",
+      "r2_anchor": "S01:p1:l6",
+      "r2_quote": "Results: “Tree shade” lowered noon surface temperature by 3 C — dry days only.",
+      "design": "field comparison",
+      "population": "campus courts",
+      "intervention_or_exposure": "tree shade",
+      "comparator": "open",
+      "outcome": "noon surface temperature",
+      "finding": "Results: “Tree shade” lowered noon surface temperature by 3 C — dry days only.",
+      "time_window": "30 summer days",
+      "sample_size": 6,
+      "source_id": "S01",
+      "study_cluster_id": "ST_R01",
+      "final_decision": "include",
+      "primary_exclusion": "",
+      "disagreement": false,
+      "fixture_opinions": [],
+      "adjudication": "",
+      "anchor": "S01:p1:l6",
+      "quote": "Results: “Tree shade” lowered noon surface temperature by 3 C — dry days only.",
+      "overall_quality": "high",
+      "appraisal_tool": "Empirical_Benchmark",
+      "bias": [
+        "low_risk",
+        "low_risk",
+        "low_risk",
+        "low_risk",
+        "low_risk"
+      ],
+      "linked_claims": [
+        "C01",
+        "C03"
+      ]
+    },
+    {
+      "record_id": "R02",
+      "r1_decision": "duplicate_r1",
+      "r1_clauses": [
+        "E3"
+      ],
+      "r1_reason": "同题六场地预印本，已有正式版",
+      "r1_anchor": "S02:p1:l2",
+      "r1_quote": "Year: 2023",
+      "screening_mode": "dual_perspective_agent",
+      "reviewer_a": {
+        "perspective": "scope",
+        "decision": "duplicate_r1",
+        "clause_id": "E3",
+        "note": "按研究对象检查，同题六场地预印本，已有正式版"
+      },
+      "reviewer_b": {
+        "perspective": "design",
+        "decision": "duplicate_r1",
+        "clause_id": "E3",
+        "note": "按设计与版本检查，同题六场地预印本，已有正式版"
+      },
+      "duplicate_of": "R01",
+      "source_id": "S02",
+      "study_cluster_id": "ST_R01",
+      "final_decision": "duplicate_r1",
+      "primary_exclusion": "",
+      "disagreement": false,
+      "fixture_opinions": [],
+      "adjudication": "",
+      "anchor": "S02:p1:l2",
+      "quote": "Year: 2023",
+      "overall_quality": "",
+      "appraisal_tool": "",
+      "bias": [],
+      "linked_claims": []
+    },
+    {
+      "record_id": "R03",
+      "r1_decision": "advance_to_fulltext",
+      "r1_clauses": [
+        "I1"
+      ],
+      "r1_reason": "校园树荫温度比较，核读全文",
+      "r1_anchor": "S03:p1:l2",
+      "r1_quote": "Abstract: Campus tree shade and open surface temperatures compared.",
+      "screening_mode": "dual_perspective_agent",
+      "reviewer_a": {
+        "perspective": "scope",
+        "decision": "advance_to_fulltext",
+        "clause_id": "I1",
+        "note": "按研究对象检查，校园树荫温度比较，核读全文"
+      },
+      "reviewer_b": {
+        "perspective": "design",
+        "decision": "exclude_r1",
+        "clause_id": "E2",
+        "note": "担心测量无效"
+      },
+      "r2_status": "assessed",
+      "r2_decision": "include",
+      "r2_clauses": [
+        "I1",
+        "I2"
+      ],
+      "r2_reason": "具备午间温差实测",
+      "r2_anchor": "S03:p1:l4",
+      "r2_quote": "Results: Tree shade increased noon surface temperature by 1 C.",
+      "design": "field comparison",
+      "population": "campus courts",
+      "intervention_or_exposure": "tree shade",
+      "comparator": "open",
+      "outcome": "noon surface temperature",
+      "finding": "Results: Tree shade increased noon surface temperature by 1 C.",
+      "time_window": "2 summer days",
+      "sample_size": 1,
+      "disagreement": true,
+      "adjudicator_decision": "include",
+      "adjudication_rationale": "夹具分歧源于测量风险，仍有实测，按低质量处理",
+      "adjudication_anchor": "S03:p1:l3",
+      "adjudication_quote": "Methods: One campus, uncalibrated sensors, unmatched soil, two summer days, no logs.",
+      "source_id": "S03",
+      "study_cluster_id": "ST_R03",
+      "final_decision": "include",
+      "primary_exclusion": "",
+      "fixture_opinions": [
+        {
+          "record_id": "R03",
+          "reviewer_a": "advance_to_fulltext",
+          "reviewer_b": "exclude_r1",
+          "disagreement": true,
+          "human": false
+        }
+      ],
+      "adjudication": "夹具分歧源于测量风险，仍有实测，按低质量处理",
+      "anchor": "S03:p1:l4",
+      "quote": "Results: Tree shade increased noon surface temperature by 1 C.",
+      "overall_quality": "low",
+      "appraisal_tool": "Empirical_Benchmark",
+      "bias": [
+        "high_risk",
+        "high_risk",
+        "high_risk",
+        "high_risk",
+        "high_risk"
+      ],
+      "linked_claims": [
+        "C02"
+      ]
+    },
+    {
+      "record_id": "R04",
+      "r1_decision": "exclude_r1",
+      "r1_clauses": [
+        "E1"
+      ],
+      "r1_reason": "室内照明",
+      "r1_anchor": "S04:p1:l2",
+      "r1_quote": "title={Indoor shade and classroom lighting},",
+      "screening_mode": "dual_perspective_agent",
+      "reviewer_a": {
+        "perspective": "scope",
+        "decision": "exclude_r1",
+        "clause_id": "E1",
+        "note": "按研究对象检查，室内照明"
+      },
+      "reviewer_b": {
+        "perspective": "design",
+        "decision": "exclude_r1",
+        "clause_id": "E1",
+        "note": "按设计与版本检查，室内照明"
+      },
+      "source_id": "S04",
+      "study_cluster_id": "ST_R04",
+      "final_decision": "exclude_r1",
+      "primary_exclusion": "E1",
+      "disagreement": false,
+      "fixture_opinions": [],
+      "adjudication": "",
+      "anchor": "S04:p1:l2",
+      "quote": "title={Indoor shade and classroom lighting},",
+      "overall_quality": "",
+      "appraisal_tool": "",
+      "bias": [],
+      "linked_claims": []
+    },
+    {
+      "record_id": "R05",
+      "r1_decision": "exclude_r1",
+      "r1_clauses": [
+        "E2"
+      ],
+      "r1_reason": "仅模拟",
+      "r1_anchor": "S05:p1:l2",
+      "r1_quote": "Winter shade,Campus tree shade in winter: simulation without measurements",
+      "screening_mode": "dual_perspective_agent",
+      "reviewer_a": {
+        "perspective": "scope",
+        "decision": "exclude_r1",
+        "clause_id": "E2",
+        "note": "按研究对象检查，仅模拟"
+      },
+      "reviewer_b": {
+        "perspective": "design",
+        "decision": "exclude_r1",
+        "clause_id": "E2",
+        "note": "按设计与版本检查，仅模拟"
+      },
+      "source_id": "S05",
+      "study_cluster_id": "ST_R05",
+      "final_decision": "exclude_r1",
+      "primary_exclusion": "E2",
+      "disagreement": false,
+      "fixture_opinions": [],
+      "adjudication": "",
+      "anchor": "S05:p1:l2",
+      "quote": "Winter shade,Campus tree shade in winter: simulation without measurements",
+      "overall_quality": "",
+      "appraisal_tool": "",
+      "bias": [],
+      "linked_claims": []
+    },
+    {
+      "record_id": "R06",
+      "r1_decision": "advance_to_fulltext",
+      "r1_clauses": [
+        "I1"
+      ],
+      "r1_reason": "校园树荫温度比较，核读全文",
+      "r1_anchor": "S06:p1:l2",
+      "r1_quote": "Abstract: Campus tree shade and open plots compared.",
+      "screening_mode": "dual_perspective_agent",
+      "reviewer_a": {
+        "perspective": "scope",
+        "decision": "advance_to_fulltext",
+        "clause_id": "I1",
+        "note": "按研究对象检查，校园树荫温度比较，核读全文"
+      },
+      "reviewer_b": {
+        "perspective": "design",
+        "decision": "advance_to_fulltext",
+        "clause_id": "I1",
+        "note": "按设计与版本检查，校园树荫温度比较，核读全文"
+      },
+      "r2_status": "assessed",
+      "r2_decision": "include",
+      "r2_clauses": [
+        "I1",
+        "I2"
+      ],
+      "r2_reason": "具备午间温差实测",
+      "r2_anchor": "S06:p1:l4",
+      "r2_quote": "Results: Tree shade lowered noon surface temperature by 2 C.",
+      "design": "field comparison",
+      "population": "campus courts",
+      "intervention_or_exposure": "tree shade",
+      "comparator": "open",
+      "outcome": "noon surface temperature",
+      "finding": "Results: Tree shade lowered noon surface temperature by 2 C.",
+      "time_window": "14 summer days",
+      "sample_size": 3,
+      "source_id": "S06",
+      "study_cluster_id": "ST_R06",
+      "final_decision": "include",
+      "primary_exclusion": "",
+      "disagreement": false,
+      "fixture_opinions": [],
+      "adjudication": "",
+      "anchor": "S06:p1:l4",
+      "quote": "Results: Tree shade lowered noon surface temperature by 2 C.",
+      "overall_quality": "moderate",
+      "appraisal_tool": "Empirical_Benchmark",
+      "bias": [
+        "low_risk",
+        "low_risk",
+        "low_risk",
+        "low_risk",
+        "some_concerns"
+      ],
+      "linked_claims": [
+        "C01",
+        "C03"
+      ]
+    },
+    {
+      "record_id": "R07",
+      "r1_decision": "advance_to_fulltext",
+      "r1_clauses": [
+        "I1"
+      ],
+      "r1_reason": "校园树荫温度比较，核读全文",
+      "r1_anchor": "S07:p1:l2",
+      "r1_quote": "Abstract: Campus tree shade and winter surface temperature study.",
+      "screening_mode": "dual_perspective_agent",
+      "reviewer_a": {
+        "perspective": "scope",
+        "decision": "advance_to_fulltext",
+        "clause_id": "I1",
+        "note": "按研究对象检查，校园树荫温度比较，核读全文"
+      },
+      "reviewer_b": {
+        "perspective": "design",
+        "decision": "advance_to_fulltext",
+        "clause_id": "I1",
+        "note": "按设计与版本检查，校园树荫温度比较，核读全文"
+      },
+      "r2_status": "assessed",
+      "r2_decision": "exclude_r2",
+      "r2_clauses": [
+        "E2"
+      ],
+      "r2_reason": "仅夜间",
+      "r2_anchor": "S07:p1:l3",
+      "r2_quote": "Methods: Only night readings in winter.",
+      "source_id": "S07",
+      "study_cluster_id": "ST_R07",
+      "final_decision": "exclude_r2",
+      "primary_exclusion": "E2",
+      "disagreement": false,
+      "fixture_opinions": [],
+      "adjudication": "",
+      "anchor": "S07:p1:l3",
+      "quote": "Methods: Only night readings in winter.",
+      "overall_quality": "",
+      "appraisal_tool": "",
+      "bias": [],
+      "linked_claims": []
+    },
+    {
+      "record_id": "R08",
+      "r1_decision": "exclude_r1",
+      "r1_clauses": [
+        "E1"
+      ],
+      "r1_reason": "绘画主题",
+      "r1_anchor": "S08:p1:l2",
+      "r1_quote": "Abstract: Tree shade in paintings only.",
+      "screening_mode": "dual_perspective_agent",
+      "reviewer_a": {
+        "perspective": "scope",
+        "decision": "exclude_r1",
+        "clause_id": "E1",
+        "note": "按研究对象检查，绘画主题"
+      },
+      "reviewer_b": {
+        "perspective": "design",
+        "decision": "exclude_r1",
+        "clause_id": "E1",
+        "note": "按设计与版本检查，绘画主题"
+      },
+      "source_id": "S08",
+      "study_cluster_id": "ST_R08",
+      "final_decision": "exclude_r1",
+      "primary_exclusion": "E1",
+      "disagreement": false,
+      "fixture_opinions": [],
+      "adjudication": "",
+      "anchor": "S08:p1:l2",
+      "quote": "Abstract: Tree shade in paintings only.",
+      "overall_quality": "",
+      "appraisal_tool": "",
+      "bias": [],
+      "linked_claims": []
+    },
+    {
+      "record_id": "R09",
+      "r1_decision": "advance_to_fulltext",
+      "r1_clauses": [
+        "I1"
+      ],
+      "r1_reason": "校园树荫温度比较，核读全文",
+      "r1_anchor": "S09:p1:l2",
+      "r1_quote": "Abstract: Campus tree shade temperature monitoring protocol.",
+      "screening_mode": "dual_perspective_agent",
+      "reviewer_a": {
+        "perspective": "scope",
+        "decision": "advance_to_fulltext",
+        "clause_id": "I1",
+        "note": "按研究对象检查，校园树荫温度比较，核读全文"
+      },
+      "reviewer_b": {
+        "perspective": "design",
+        "decision": "advance_to_fulltext",
+        "clause_id": "I1",
+        "note": "按设计与版本检查，校园树荫温度比较，核读全文"
+      },
+      "r2_status": "assessed",
+      "r2_decision": "exclude_r2",
+      "r2_clauses": [
+        "E2"
+      ],
+      "r2_reason": "未采集",
+      "r2_anchor": "S09:p1:l3",
+      "r2_quote": "Methods: No measurements were collected.",
+      "source_id": "S09",
+      "study_cluster_id": "ST_R09",
+      "final_decision": "exclude_r2",
+      "primary_exclusion": "E2",
+      "disagreement": false,
+      "fixture_opinions": [],
+      "adjudication": "",
+      "anchor": "S09:p1:l3",
+      "quote": "Methods: No measurements were collected.",
+      "overall_quality": "",
+      "appraisal_tool": "",
+      "bias": [],
+      "linked_claims": []
+    },
+    {
+      "record_id": "R10",
+      "r1_decision": "duplicate_r1",
+      "r1_clauses": [
+        "E3"
+      ],
+      "r1_reason": "同源重复题录",
+      "r1_anchor": "S06:p1:l2",
+      "r1_quote": "Abstract: Campus tree shade and open plots compared.",
+      "screening_mode": "dual_perspective_agent",
+      "reviewer_a": {
+        "perspective": "scope",
+        "decision": "duplicate_r1",
+        "clause_id": "E3",
+        "note": "按研究对象检查，同源重复题录"
+      },
+      "reviewer_b": {
+        "perspective": "design",
+        "decision": "duplicate_r1",
+        "clause_id": "E3",
+        "note": "按设计与版本检查，同源重复题录"
+      },
+      "duplicate_of": "R06",
+      "source_id": "S06",
+      "study_cluster_id": "ST_R06",
+      "final_decision": "duplicate_r1",
+      "primary_exclusion": "",
+      "disagreement": false,
+      "fixture_opinions": [],
+      "adjudication": "",
+      "anchor": "S06:p1:l2",
+      "quote": "Abstract: Campus tree shade and open plots compared.",
+      "overall_quality": "",
+      "appraisal_tool": "",
+      "bias": [],
+      "linked_claims": []
+    }
+  ],
+  "quality_appraisals": [
+    {
+      "record_id": "R01",
+      "study_cluster_id": "ST_R01",
+      "appraisal_tool": "Empirical_Benchmark",
+      "domains": [
+        {
+          "domain_id": "D1",
+          "rating": "low_risk",
+          "anchor": "S01:p1:l5",
+          "quote": "Methods: Six campus courts, calibrated sensors, matched surfaces, 30 summer days, open hourly logs.",
+          "justification": "六个校园庭院覆盖多个场地"
+        },
+        {
+          "domain_id": "D2",
+          "rating": "low_risk",
+          "anchor": "S01:p1:l5",
+          "quote": "Methods: Six campus courts, calibrated sensors, matched surfaces, 30 summer days, open hourly logs.",
+          "justification": "传感器校准"
+        },
+        {
+          "domain_id": "D3",
+          "rating": "low_risk",
+          "anchor": "S01:p1:l5",
+          "quote": "Methods: Six campus courts, calibrated sensors, matched surfaces, 30 summer days, open hourly logs.",
+          "justification": "匹配地面"
+        },
+        {
+          "domain_id": "D4",
+          "rating": "low_risk",
+          "anchor": "S01:p1:l5",
+          "quote": "Methods: Six campus courts, calibrated sensors, matched surfaces, 30 summer days, open hourly logs.",
+          "justification": "连续三十个夏日"
+        },
+        {
+          "domain_id": "D5",
+          "rating": "low_risk",
+          "anchor": "S01:p1:l5",
+          "quote": "Methods: Six campus courts, calibrated sensors, matched surfaces, 30 summer days, open hourly logs.",
+          "justification": "开放小时日志"
+        }
+      ],
+      "overall_quality": "high"
+    },
+    {
+      "record_id": "R03",
+      "study_cluster_id": "ST_R03",
+      "appraisal_tool": "Empirical_Benchmark",
+      "domains": [
+        {
+          "domain_id": "D1",
+          "rating": "high_risk",
+          "anchor": "S03:p1:l3",
+          "quote": "Methods: One campus, uncalibrated sensors, unmatched soil, two summer days, no logs.",
+          "justification": "单个校园代表性有限"
+        },
+        {
+          "domain_id": "D2",
+          "rating": "high_risk",
+          "anchor": "S03:p1:l3",
+          "quote": "Methods: One campus, uncalibrated sensors, unmatched soil, two summer days, no logs.",
+          "justification": "传感器未校准"
+        },
+        {
+          "domain_id": "D3",
+          "rating": "high_risk",
+          "anchor": "S03:p1:l3",
+          "quote": "Methods: One campus, uncalibrated sensors, unmatched soil, two summer days, no logs.",
+          "justification": "土壤未匹配"
+        },
+        {
+          "domain_id": "D4",
+          "rating": "high_risk",
+          "anchor": "S03:p1:l3",
+          "quote": "Methods: One campus, uncalibrated sensors, unmatched soil, two summer days, no logs.",
+          "justification": "仅两天"
+        },
+        {
+          "domain_id": "D5",
+          "rating": "high_risk",
+          "anchor": "S03:p1:l3",
+          "quote": "Methods: One campus, uncalibrated sensors, unmatched soil, two summer days, no logs.",
+          "justification": "无日志"
+        }
+      ],
+      "overall_quality": "low"
+    },
+    {
+      "record_id": "R06",
+      "study_cluster_id": "ST_R06",
+      "appraisal_tool": "Empirical_Benchmark",
+      "domains": [
+        {
+          "domain_id": "D1",
+          "rating": "low_risk",
+          "anchor": "S06:p1:l3",
+          "quote": "Methods: Three courts, calibrated sensors, matched paving, 14 summer days, summary only.",
+          "justification": "三个庭院可比"
+        },
+        {
+          "domain_id": "D2",
+          "rating": "low_risk",
+          "anchor": "S06:p1:l3",
+          "quote": "Methods: Three courts, calibrated sensors, matched paving, 14 summer days, summary only.",
+          "justification": "传感器校准"
+        },
+        {
+          "domain_id": "D3",
+          "rating": "low_risk",
+          "anchor": "S06:p1:l3",
+          "quote": "Methods: Three courts, calibrated sensors, matched paving, 14 summer days, summary only.",
+          "justification": "匹配铺面"
+        },
+        {
+          "domain_id": "D4",
+          "rating": "low_risk",
+          "anchor": "S06:p1:l3",
+          "quote": "Methods: Three courts, calibrated sensors, matched paving, 14 summer days, summary only.",
+          "justification": "两周覆盖短期变化"
+        },
+        {
+          "domain_id": "D5",
+          "rating": "some_concerns",
+          "anchor": "S06:p1:l3",
+          "quote": "Methods: Three courts, calibrated sensors, matched paving, 14 summer days, summary only.",
+          "justification": "仅报告摘要数据"
+        }
+      ],
+      "overall_quality": "moderate"
+    }
+  ],
+  "sensitivity_analysis": {
+    "direction_robust": false,
+    "retained_records": [
+      "R01",
+      "R06"
+    ],
+    "excluded_low_quality_records": [
+      "R03"
+    ],
+    "downgraded_claims": [
+      "C02"
+    ],
+    "impact_summary": "Q01 去掉单点高偏倚后，降温方向保留，反向证据消失。Q02 仍未知。"
+  },
+  "claims": [
+    {
+      "id": "C01",
+      "subquestion": "Q01",
+      "text": "两份匹配地面且校准仪器的夏季报告记录了午间降温。",
+      "kind": "fact",
+      "strength": "high",
+      "rationale": "分别降温 3 和 2 摄氏度",
+      "boundary": "仅这两组场地",
+      "quality_impact": "中等质量报告缺原始日志，只核对方向",
+      "independence": "南庭院与六场地报告分别采样，时间窗不同，按输入分组",
+      "citations": [
+        {
+          "record_id": "R01",
+          "anchor": "S01:p1:l6",
+          "quote": "Results: “Tree shade” lowered noon surface temperature by 3 C — dry days only."
+        },
+        {
+          "record_id": "R06",
+          "anchor": "S06:p1:l4",
+          "quote": "Results: Tree shade lowered noon surface temperature by 2 C."
+        }
+      ],
+      "quality_profile": {
+        "high": 1,
+        "moderate": 1
+      }
+    },
+    {
+      "id": "C02",
+      "subquestion": "Q01",
+      "text": "东侧草坪记录到午间升温 1 摄氏度。",
+      "kind": "fact",
+      "strength": "low",
+      "rationale": "单点方向相反",
+      "boundary": "两日内",
+      "quality_impact": "仪器未校准，剔除后不保留该方向",
+      "citations": [
+        {
+          "record_id": "R03",
+          "anchor": "S03:p1:l4",
+          "quote": "Results: Tree shade increased noon surface temperature by 1 C."
+        }
+      ],
+      "quality_profile": {
+        "low": 1
+      }
+    },
+    {
+      "id": "C03",
+      "subquestion": "Q02",
+      "text": "无法从纳入的夏季测量确定冬季效果。",
+      "kind": "unknown",
+      "strength": "low",
+      "rationale": "观测窗未覆盖冬季",
+      "boundary": "所给语料",
+      "quality_impact": "较高质量仍受季节限制",
+      "citations": [
+        {
+          "record_id": "R01",
+          "anchor": "S01:p1:l5",
+          "quote": "Methods: Six campus courts, calibrated sensors, matched surfaces, 30 summer days, open hourly logs."
+        },
+        {
+          "record_id": "R06",
+          "anchor": "S06:p1:l3",
+          "quote": "Methods: Three courts, calibrated sensors, matched paving, 14 summer days, summary only."
+        }
+      ],
+      "quality_profile": {
+        "high": 1,
+        "moderate": 1
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "CF01",
+      "left": "C01",
+      "right": "C02",
+      "difference": "降温与升温",
+      "explanation": "土壤与校准差异",
+      "adjudication": "优先采信匹配且校准的两组直接测量",
+      "residual": "地点异质性未排除"
+    }
+  ],
+  "gaps": [
+    {
+      "id": "G01",
+      "subquestion": "Q02",
+      "query": "winter",
+      "exclusion": {
+        "record_id": "R07",
+        "anchor": "S07:p1:l3",
+        "quote": "Methods: Only night readings in winter."
+      },
+      "missing": "冬季研究仅夜间测量，缺午间温差",
+      "boundary": "所给校园",
+      "next_test": "预注册冬季同日午间配对观测"
+    }
+  ],
+  "uncertainty": [
+    "仪器偏倚、季节和场地覆盖有限",
+    "Verify metadata against body: {'record_id': 'R01', 'field': 'year', 'label': 2019, 'body_candidates': ['2024']}",
+    "Verify metadata against body: {'record_id': 'R01', 'field': 'type', 'label': 'simulation', 'body_candidates': ['field']}",
+    "comment: explicitly nullable"
+  ],
+  "change_records": [
+    "v1.0 冻结，按原文校正来源标签，仲裁东侧草坪记录"
+  ],
+  "review": {
+    "scope": "仅合成校园材料"
+  },
+  "status": "complete",
+  "comment": null
+}

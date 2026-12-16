@@ -1,0 +1,315 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "question",
+    "question_decomposition",
+    "prospective_protocol",
+    "eligibility_criteria",
+    "local_search_subquestions"
+  ],
+  "properties": {
+    "question": {
+      "type": "string",
+      "minLength": 1
+    },
+    "question_decomposition": {
+      "type": "object",
+      "required": [
+        "framework",
+        "elements"
+      ],
+      "properties": {
+        "framework": {
+          "enum": [
+            "PICO",
+            "SPIDER",
+            "PCC",
+            "PEO",
+            "CUSTOM"
+          ]
+        },
+        "elements": {
+          "type": "object",
+          "minProperties": 2
+        }
+      }
+    },
+    "prospective_protocol": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "strategy_id",
+          "database",
+          "fields",
+          "query_string",
+          "boolean_blocks",
+          "time_window",
+          "languages",
+          "executed",
+          "hits",
+          "execution_note"
+        ],
+        "properties": {
+          "strategy_id": {
+            "type": "string",
+            "pattern": "^DB[0-9]+$"
+          },
+          "database": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fields": {},
+          "query_string": {
+            "type": "string",
+            "minLength": 1
+          },
+          "boolean_blocks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "concept",
+                "controlled_terms",
+                "synonyms",
+                "field_tag",
+                "intent"
+              ],
+              "properties": {
+                "concept": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "controlled_terms": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 0
+                },
+                "synonyms": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 0
+                },
+                "field_tag": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "intent": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "minItems": 2
+          },
+          "time_window": {
+            "type": "string",
+            "minLength": 1
+          },
+          "languages": {},
+          "executed": {
+            "const": false
+          },
+          "hits": {
+            "type": "null"
+          },
+          "execution_note": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "minItems": 2
+    },
+    "eligibility_criteria": {
+      "type": "object",
+      "required": [
+        "criteria_version",
+        "inclusion_clauses",
+        "exclusion_clauses",
+        "precedence_and_conflict_rules",
+        "criteria_changelog"
+      ],
+      "properties": {
+        "criteria_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inclusion_clauses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "dimension",
+              "rule",
+              "operational_test"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^I[0-9]+$"
+              },
+              "dimension": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rule": {
+                "type": "string",
+                "minLength": 1
+              },
+              "operational_test": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "exclusion_clauses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "dimension",
+              "rule",
+              "operational_test",
+              "priority"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^E[0-9]+$"
+              },
+              "dimension": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rule": {
+                "type": "string",
+                "minLength": 1
+              },
+              "operational_test": {
+                "type": "string",
+                "minLength": 1
+              },
+              "priority": {
+                "type": "integer"
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "precedence_and_conflict_rules": {
+          "type": "string",
+          "minLength": 1
+        },
+        "criteria_changelog": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "from_version",
+              "to_version",
+              "clause_id",
+              "change_type",
+              "reason",
+              "re_screen_required"
+            ],
+            "properties": {
+              "from_version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "to_version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "clause_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "change_type": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "re_screen_required": {
+                "type": "boolean"
+              }
+            }
+          },
+          "minItems": 0
+        }
+      }
+    },
+    "local_search_subquestions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "question",
+          "target",
+          "depends_on",
+          "queries",
+          "stop"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^Q[0-9]+$"
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          },
+          "queries": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "stop": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          }
+        }
+      },
+      "minItems": 1
+    }
+  }
+}

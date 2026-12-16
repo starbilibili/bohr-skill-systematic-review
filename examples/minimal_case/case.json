@@ -1,0 +1,112 @@
+{
+  "case_id": "synthetic-courtyard",
+  "records": [
+    {
+      "record_id": "R01",
+      "source_id": "S01",
+      "path": "sources/S01.md",
+      "availability": "fulltext",
+      "year": 2019,
+      "type": "simulation"
+    },
+    {
+      "record_id": "R02",
+      "source_id": "S02",
+      "path": "sources/S02.txt",
+      "availability": "fulltext"
+    },
+    {
+      "record_id": "R03",
+      "source_id": "S03",
+      "path": "sources/S03.txt",
+      "availability": "fulltext"
+    },
+    {
+      "record_id": "R04",
+      "source_id": "S04",
+      "path": "sources/S04.bib",
+      "availability": "metadata_only"
+    },
+    {
+      "record_id": "R05",
+      "source_id": "S05",
+      "path": "sources/S05.csv",
+      "availability": "abstract_only"
+    },
+    {
+      "record_id": "R06",
+      "source_id": "S06",
+      "path": "sources/S06.txt",
+      "availability": "fulltext"
+    },
+    {
+      "record_id": "R07",
+      "source_id": "S07",
+      "path": "sources/S07.md",
+      "availability": "fulltext"
+    },
+    {
+      "record_id": "R08",
+      "source_id": "S08",
+      "path": "sources/S08.txt",
+      "availability": "abstract_only"
+    },
+    {
+      "record_id": "R09",
+      "source_id": "S09",
+      "path": "sources/S09.txt",
+      "availability": "fulltext"
+    },
+    {
+      "record_id": "R10",
+      "source_id": "S06",
+      "path": "sources/S06.txt",
+      "availability": "fulltext"
+    }
+  ],
+  "output_contract": {
+    "result_json": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "complete",
+              "partial"
+            ]
+          },
+          "review": {
+            "type": "object",
+            "properties": {
+              "scope": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "scope"
+            ]
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "case_id",
+          "status",
+          "review",
+          "comment"
+        ]
+      }
+    }
+  }
+}
