@@ -43,12 +43,17 @@ def main(a, log):
             break
         if i <= a.retries:
             time.sleep(min(2 ** (i - 1), 4))
-    return dict(stdout=str(path), status=status, returncode=code, attempts=i), 2 if code else 0
+    result = dict(stdout=str(path), status=status, returncode=code, attempts=i)
+    if a.summary:
+        result["summary"] = out.decode(errors="replace")[:300]
+    return result, 2 if code else 0
 
 
 if __name__ == "__main__":
     p = parser(__doc__)
     p.add_argument("--timeout", type=float, default=30)
     p.add_argument("--retries", type=int, default=0)
+    p.add_argument("--summary", action="store_true")
+    p.add_argument("--max-chars", type=int, default=3500)
     p.add_argument("command", nargs=argparse.REMAINDER)
     raise SystemExit(run(main, p.parse_args()))

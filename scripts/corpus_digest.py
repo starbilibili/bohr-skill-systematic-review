@@ -14,8 +14,11 @@ from common import (
     dumps,
     extract,
     fingerprint,
+    is_case_id_allowed,
     issues,
     normalize,
+    obj,
+    oneline,
     parser,
     read,
     run,
@@ -24,10 +27,11 @@ from common import (
     set_status,
     sha,
     unique,
+    update_diagnostics,
     write,
 )
 
-from screening_and_appraisal import normalize_tool
+from screening_and_appraisal import choose, normalize_tool
 
 FIXTURE_KEYS = {
     "reviewer_opinions", "reviewer_opinions_file", "reviewer_opinions_path",
@@ -36,6 +40,246 @@ FIXTURE_KEYS = {
 }
 
 SUPPORTED = ".pdf .md .txt .json .jsonl .yaml .yml .csv .tsv .html .xml .bib .ris .rst .tex".split()
+
+
+def material_path(row):
+    name = next(
+        (row[k] for k in ("path", "file", "file_path", "filename", "source_path") if row.get(k)), ""
+    )
+    return str(name).removeprefix("/input/").removeprefix("./")
+
+
+def project_early(fields, schema):
+    if schema.get("additionalProperties") is not False:
+        return fields
+    props = schema.get("properties") or {}
+    return {
+        k: v
+        for k, v in fields.items()
+        if k in props or (k == "case_id" and is_case_id_allowed(schema))
+    }
+
+
+def protocol_skeleton(question, source_ids, record_ids):
+    strategy = dict(
+        database="", fields="", query_string="", boolean_blocks=[], time_window="",
+        languages="", executed=False, hits=None, execution_note="",
+    )
+    clause = dict(dimension="", rule="", operational_test="")
+    return {
+        "_skeleton_guide": {
+            "fill": "Copy to $W/review_protocol.json and fill every empty slot with real judgments; keep prospective executed=false and hits=null.",
+            "source_ids": list(source_ids),
+            "record_ids": list(record_ids),
+            "frameworks": ["PICO", "SPIDER", "PCC", "PEO", "CUSTOM"],
+        },
+        "question": question,
+        "question_decomposition": {"framework": "", "elements": {}},
+        "prospective_protocol": [dict(strategy, strategy_id="DB01"), dict(strategy, strategy_id="DB02")],
+        "eligibility_criteria": {
+            "criteria_version": "",
+            "inclusion_clauses": [dict(clause, id="I1")],
+            "exclusion_clauses": [dict(clause, id="E1", priority="")],
+            "precedence_and_conflict_rules": "",
+            "criteria_changelog": [],
+        },
+        "local_search_subquestions": [
+            dict(id="Q01", question="", target="", depends_on=[], queries=[], stop="", sources=[])
+        ],
+    }
+
+
+def screening_skeleton_row(rid):
+    return {
+        "record_id": rid,
+        "screening_mode": "dual_perspective_agent",
+        "r1_decision": "", "r1_clauses": [], "r1_reason": "", "r1_anchor": "", "r1_quote": "",
+        "r1_end_anchor": "", "duplicate_of": "",
+        "r2_status": "", "r2_decision": "", "r2_clauses": [], "r2_reason": "",
+        "r2_anchor": "", "r2_quote": "",
+        "adjudicator_decision": "", "adjudication_rationale": "",
+        "primary_exclusion": "", "override_rationale": "",
+        "reviewer_a": {"perspective": "recall_sensitive", "decision": "", "clause_id": "", "note": ""},
+        "reviewer_b": {"perspective": "precision_strict", "decision": "", "clause_id": "", "note": ""},
+    }
+
+
+def evidence_skeleton(records, fixtures=(), conflicts=()):
+    record_map = []
+    for r in records:
+        meta = obj(r.get("metadata"))
+        design = meta.get("design") or meta.get("type") or ""
+        record_map.append(
+            dict(
+                record_id=r["record_id"],
+                source_id=r.get("source_id", ""),
+                study_cluster_id=r.get("study_cluster_id", ""),
+                availability=r.get("availability", ""),
+                suggested_appraisal_scale=choose(design, None)[0],
+            )
+        )
+    return {
+        "_skeleton_guide": {
+            "fill": "Copy to $W/review_evidence.json (or fill evidence.part-*.json then --merge-parts); every included record needs one quality appraisal; criteria_sha256 is auto-synced after protocol validation.",
+            "record_map": record_map,
+            "fixture_records": sorted(
+                {str(f.get("record_id")) for fx in fixtures for f in seq(fx.get("opinions")) if isinstance(f, dict)}
+            ),
+            "metadata_conflicts": list(conflicts),
+            "enums": {
+                "r1_decision": ["advance_to_fulltext", "uncertain_r1", "exclude_r1", "duplicate_r1"],
+                "r2_decision": ["include", "exclude_r2", "duplicate_r2", "fulltext_unavailable", "uncertain_r2"],
+                "r2_status": ["assessed", "fulltext_unavailable", "not_applicable_abstract_only"],
+                "quality": ["high", "moderate", "low"],
+            },
+        },
+        "criteria_version": "",
+        "criteria_sha256": "",
+        "screening": [screening_skeleton_row(r["record_id"]) for r in records],
+        "quality_appraisals": [],
+        "sensitivity_analysis": {
+            "direction_robust": None, "retained_records": [], "excluded_low_quality_records": [],
+            "downgraded_claims": [], "impact_summary": "",
+        },
+        "claims": [
+            dict(id="C01", subquestion="", text="", kind="", strength="", rationale="",
+                 boundary="", quality_impact="", citations=[])
+        ],
+        "conflicts": [],
+        "gaps": [],
+        "uncertainty": [],
+        "change_records": [],
+        "contract_values": {},
+    }
+
+
+def write_skeletons(work, question, records, sources, fixtures=(), conflicts=(), refresh=False):
+    written = []
+    protocol_path = work / "review_protocol_skeleton.json"
+    evidence_path = work / "review_evidence_skeleton.json"
+    record_ids = [r["record_id"] for r in records]
+    if refresh or not protocol_path.exists():
+        write(protocol_path, protocol_skeleton(question, list(sources), record_ids))
+    written.append(str(protocol_path))
+    if refresh or not evidence_path.exists():
+        write(evidence_path, evidence_skeleton(records, fixtures, conflicts))
+    written.append(str(evidence_path))
+    parts = sorted(work.glob("evidence.part-*.json"))
+    if len(records) > 25:
+        chunks = [record_ids[i : i + 20] for i in range(0, len(record_ids), 20)]
+        for n, chunk in enumerate(chunks, 1):
+            path = work / f"evidence.part-{n:02d}.json"
+            if refresh or not path.exists():
+                write(path, {
+                    "_skeleton_guide": {"fill": "Fill screening rows, then run screening_and_appraisal.py --merge-parts."},
+                    "screening": [screening_skeleton_row(rid) for rid in chunk],
+                })
+            written.append(str(path))
+        for path in parts[len(chunks):]:
+            path.unlink()
+    else:
+        for path in parts:
+            path.unlink()
+    return written
+
+
+def bootstrap(a, log):
+    """Write the full safety net before deciding the exit code."""
+    root = a.input
+    errors, notes = [], []
+    case, case_status = {}, "ok"
+    try:
+        raw = read(root / "case.json")
+        if raw is None:
+            case_status = "missing"
+            errors.append("case.json missing")
+        elif not isinstance(raw, dict):
+            case_status = "invalid"
+            errors.append("case.json is not a JSON object")
+        else:
+            case = raw
+    except (OSError, ValueError) as exc:
+        case_status = "corrupt"
+        errors.append("case.json unreadable: " + str(exc))
+    cid = str(case.get("case_id", case.get("id", root.name)))
+    try:
+        schema = contract(
+            case.get("output_contract") or read(ROOT / "schemas/result_fallback.schema.json"), notes
+        )
+    except (OSError, ValueError, TypeError, KeyError):
+        schema = {}
+        errors.append("Fallback schema unreadable")
+    task = root / "task.md"
+    task_text, task_status = "", "missing"
+    if task.is_file():
+        try:
+            task_text = task.read_text(encoding="utf-8", errors="replace")
+            task_status = "ok"
+        except OSError as exc:
+            task_status = "unreadable"
+            notes.append("task.md unreadable: " + str(exc))
+    question = ""
+    for key in ("question", "research_question"):
+        if isinstance(case.get(key), str) and case[key].strip():
+            question = case[key].strip()
+            break
+    declared = inventory(
+        case,
+        {"sources", "materials", "documents", "papers", "files", "studies", "articles", "items", "corpus"},
+    )
+    entries = inventory(case, {"records", "literature_records", "screening_records"}) or declared
+    records = []
+    for i, row in enumerate(entries, 1):
+        rid = str(row.get("record_id") or row.get("id") or row.get("_key") or f"R{i:02d}")
+        sid = str(
+            row.get("source_id") or row.get("_key") or row.get("id")
+            or (material_path(row) or rid).rsplit("/", 1)[-1].rsplit(".", 1)[0]
+        )
+        records.append(
+            dict(record_id=rid, source_id=sid, metadata=row,
+                 study_cluster_id=row.get("study_cluster_id", ""), availability=row.get("availability", ""))
+        )
+    early = dict(case_id=cid, sources=[], uncertainty=["Bootstrap pending"], change_records=["Bootstrap"])
+    set_status(early, schema, partial=True)
+    target = a.output / "result.json"
+    if not target.exists():
+        write(target, project_early(early, schema))
+    props = obj(schema.get("properties"))
+    closed = schema.get("additionalProperties") is False
+    stage = "bootstrap_error" if errors else "bootstrap"
+    update_diagnostics(
+        a.work, stage,
+        case_id=cid,
+        case_json_status=case_status,
+        task_md_status=task_status,
+        sources_count=len(declared),
+        records_count=len(records),
+        strict_contract_omitted_case_id=bool(closed and props and "case_id" not in props),
+        strict_contract_omitted_status=bool(closed and "status" not in props),
+        blocking_issues=errors,
+        advisory_issues=notes,
+        next_actions=[
+            "Run corpus_digest.py for the full inventory, then fill review_protocol_skeleton.json."
+        ],
+    )
+    skeletons = write_skeletons(a.work, question, records, sorted({r["source_id"] for r in records}))
+    return dict(
+        case_id=cid,
+        stage=stage,
+        case_json_status=case_status,
+        task_md_status=task_status,
+        task_excerpt=oneline(task_text, 400),
+        output_contract_summary={
+            "closed": closed,
+            "required": seq(schema.get("required"))[:20],
+            "properties": list(props)[:20],
+        },
+        declared_sources_count=len(declared),
+        declared_records_count=len(records),
+        skeletons=skeletons,
+        next_step="python3 -B \"$S/scripts/corpus_digest.py\" --input \"$I\" --work \"$W\" --output \"$O\" --max-chars 3500",
+        **issues(errors, notes),
+    ), 2 if errors else 0
 
 
 def inventory(case, names):
@@ -325,6 +569,8 @@ def input_files(root):
 
 
 def main(a, log):
+    if a.bootstrap:
+        return bootstrap(a, log)
     root = a.input.resolve()
     case = read(root / "case.json", {})
     cid = case.get("case_id", case.get("id", root.name))
@@ -340,7 +586,7 @@ def main(a, log):
     def early_fields(obj):
         if schema.get("additionalProperties") is not False:
             return obj
-        return {k: v for k, v in obj.items() if k in (schema.get("properties") or {}) or k == "case_id"}
+        return project_early(obj, schema)
 
     early = dict(
         case_id=cid, sources=[], uncertainty=["Inventory pending"], change_records=["Started inventory"]
@@ -364,12 +610,6 @@ def main(a, log):
         },
     )
     entries = inventory(case, {"records", "literature_records", "screening_records"})
-
-    def material_path(row):
-        name = next(
-            (row[k] for k in ("path", "file", "file_path", "filename", "source_path") if row.get(k)), ""
-        )
-        return str(name).removeprefix("/input/").removeprefix("./")
 
     fixture_paths, inline = set(), []
     for key in sorted(FIXTURE_KEYS):
@@ -608,6 +848,29 @@ def main(a, log):
         dumps(schema),
     ]
     write(a.work / "corpus_summary.md", "\n".join(summary) + "\n")
+    question = ""
+    for key in ("question", "research_question"):
+        if isinstance(case.get(key), str) and case[key].strip():
+            question = case[key].strip()
+            break
+    write_skeletons(
+        a.work, question, records, sources, fixtures, conflicts, refresh=a.emit_skeleton
+    )
+    props = obj(schema.get("properties"))
+    closed = schema.get("additionalProperties") is False
+    update_diagnostics(
+        a.work, "digest",
+        case_id=cid,
+        case_json_status="ok",
+        task_md_status="ok" if task.is_file() else "missing",
+        sources_count=len(sources),
+        records_count=len(records),
+        strict_contract_omitted_case_id=bool(closed and props and "case_id" not in props),
+        strict_contract_omitted_status=bool(closed and "status" not in props),
+        blocking_issues=errors,
+        advisory_issues=notes,
+        next_actions=["Fill review_protocol_skeleton.json and save as $W/review_protocol.json."],
+    )
     if read(target) == early_fields(early):
         early.update(
             sources=list(sources),
@@ -624,4 +887,7 @@ def main(a, log):
 if __name__ == "__main__":
     p = parser(__doc__)
     p.add_argument("--stdlib-only", action="store_true")
+    p.add_argument("--bootstrap", action="store_true")
+    p.add_argument("--emit-skeleton", action="store_true")
+    p.add_argument("--max-chars", type=int, default=3500)
     raise SystemExit(run(main, p.parse_args()))

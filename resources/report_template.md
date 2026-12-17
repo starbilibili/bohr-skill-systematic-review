@@ -1,5 +1,7 @@
 # 研究问题与限定范围
 
+模板为 6 节表格化综述：每节用可读表格而非裸 JSON，所有论断保留 text+[C编号]+锚点句链。
+只写已核验的真实内容，禁止 TODO/TBD/placeholder/待填/占位符；缺稿时 contract_compiler.py --scaffold-draft 自动生成初稿。
 报告须覆盖每条 claim，同一行写完整 text、[C编号] 和至少一个该论断的起始锚点。可直接插入 verified_claims_snippet.md。
 draft.md 和 main_result 也可引用核验过的筛选、仲裁、质量评价、冲突双方证据及 gaps[].exclusion 锚点。
 每行最多 12 个锚点。只用 audit.json 的 verified_anchors 中可回查的非参考区位置，排除记录不能支撑纳入论断。

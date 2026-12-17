@@ -80,6 +80,214 @@ def issues(blocking=(), advisory=()):
     return dict(blocking_issues=unique(blocking), advisory_issues=unique(advisory))
 
 
+PLACEHOLDER_RE = re.compile(
+    r"^\s*(?:todo|tbd|placeholder|待填|待补充|待完善|占位符|请填写|请替换)\s*$"
+    r"|\b(?:TODO|TBD)\b"
+    r"|(?i:\bplaceholder\b)"
+    r"|待填|待补充|待完善|占位符|这里填写|请填写|请替换|\[Sxx:pY:lZ\]|源ID:"
+)
+
+
+def has_placeholder(value, path="$"):
+    """Return (matched, hit_path). Skip `_`-prefixed skeleton guide keys."""
+    if isinstance(value, str):
+        hit = PLACEHOLDER_RE.search(value)
+        return (True, path + " (" + hit.group(0).strip() + ")") if hit else (False, "")
+    if isinstance(value, list):
+        for i, item in enumerate(value):
+            matched, hit_path = has_placeholder(item, f"{path}[{i}]")
+            if matched:
+                return True, hit_path
+        return False, ""
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if isinstance(key, str) and key.startswith("_"):
+                continue
+            matched, hit_path = has_placeholder(item, path + "." + str(key))
+            if matched:
+                return True, hit_path
+    return False, ""
+
+
+def strip_guides(mapping):
+    return {k: v for k, v in obj(mapping).items() if not str(k).startswith("_")}
+
+
+def _blank(value):
+    if value is None or value == "" or value == [] or value == {}:
+        return True
+    if isinstance(value, dict):
+        return all(_blank(v) for k, v in value.items() if not str(k).startswith("_"))
+    if isinstance(value, list):
+        return all(_blank(v) for v in value)
+    return False
+
+
+def is_empty_skeleton(row, fields):
+    return isinstance(row, dict) and all(_blank(row.get(k)) for k in fields)
+
+
+def clean_optional_empties(row, optional_keys):
+    out = dict(obj(row))
+    for key in optional_keys:
+        if key in out and out[key] in (None, "", []):
+            out[key] = [] if isinstance(out[key], list) else ""
+    return out
+
+
+def oneline(value, cap=None):
+    text = re.sub(r"\s+", " ", "" if value is None else str(value)).strip()
+    if cap is not None and len(text) > cap:
+        cut = text[:cap]
+        while cut and (cut[-1].isdigit() or cut[-1] == ".") and len(cut) < len(text) and (
+            text[len(cut)].isdigit() or text[len(cut)] == "."
+        ):
+            cut = cut[:-1]
+        text = cut.rstrip(" ,;:.，；：。") + "…"
+    return text
+
+
+def bounded_json(value, max_chars=3500, priority_trim=()):
+    """Shrink a JSON payload to a printable budget without ever raising TypeError."""
+    if max_chars <= 0 or len(dumps(value)) <= max_chars:
+        return value
+    out = json.loads(dumps(value))
+    if isinstance(out, list):
+        lo, hi = 0, len(out)
+        while lo < hi:
+            mid = (lo + hi + 1) // 2
+            if len(dumps(out[:mid])) <= max_chars:
+                lo = mid
+            else:
+                hi = mid - 1
+        return out[:lo]
+    if not isinstance(out, dict):
+        if isinstance(out, str):
+            for _ in range(512):
+                if len(dumps(out)) <= max_chars or not out:
+                    break
+                out = out[: len(out) // 2]
+        return out
+    out["truncated"] = True
+    order = unique(
+        list(priority_trim)
+        + ["advisory_issues", "hits", "matches", "conflicts", "input_fixtures", "blocking_issues"]
+    )
+    for key in order:
+        if len(dumps(out)) <= max_chars:
+            break
+        items = out.get(key)
+        if not isinstance(items, list) or not items:
+            continue
+        if key == "blocking_issues":
+            out.setdefault("blocking_count", len(items))
+            items = items[:10]
+            out[key] = items
+        if key == "advisory_issues":
+            out.setdefault("advisory_count", len(items))
+        while items and len(dumps(out)) > max_chars:
+            items = items[: len(items) // 2]
+            out[key] = items
+    for _ in range(512):
+        if len(dumps(out)) <= max_chars:
+            break
+        candidates = []
+
+        def walk(node, holder, key):
+            if isinstance(node, str) and len(node) > 64:
+                candidates.append((len(node), len(candidates), holder, key))
+            elif isinstance(node, dict):
+                for k, v in node.items():
+                    walk(v, node, k)
+            elif isinstance(node, list):
+                for i, v in enumerate(node):
+                    walk(v, node, i)
+
+        walk(out, None, None)
+        candidates = [c for c in candidates if c[2] is not None]
+        if not candidates:
+            break
+        length, _, holder, key = max(candidates, key=lambda item: (item[0], -item[1]))
+        cut = min(length - 2, max(64, length // 2))
+        new_val = holder[key][:cut] + "…"
+        if len(new_val) >= length:
+            break
+        holder[key] = new_val
+    for _ in range(512):
+        if len(dumps(out)) <= max_chars:
+            break
+        lists = []
+
+        def find_lists(node, holder, key):
+            if isinstance(node, list):
+                if node:
+                    lists.append((len(dumps(node)), len(lists), holder, key))
+                for i, v in enumerate(node):
+                    find_lists(v, node, i)
+            elif isinstance(node, dict):
+                for k, v in node.items():
+                    find_lists(v, node, k)
+
+        find_lists(out, None, None)
+        lists = [c for c in lists if c[2] is not None]
+        if not lists:
+            break
+        _, _, holder, key = max(lists, key=lambda item: (item[0], -item[1]))
+        items = holder[key]
+        holder[key] = items[: len(items) // 2]
+    if len(dumps(out)) > max_chars:
+        core = {"truncated": True}
+        for key in (
+            "case_id", "status", "gates", "criteria_sha256", "criteria_version",
+            "next_offset", "next_char_offset", "blocking_count", "advisory_count",
+        ):
+            if key in out:
+                core[key] = out[key]
+        if isinstance(out.get("blocking_issues"), list):
+            core["blocking_issues"] = [oneline(x, 160) for x in out["blocking_issues"][:3]]
+        if len(dumps(core)) > max_chars:
+            core = {"truncated": True}
+        if len(dumps(core)) > max_chars:
+            core = {}
+        out = core
+    return out
+
+
+def update_diagnostics(work, stage, **extra):
+    """Merge-safe writer for $W/partial_diagnostics.json."""
+    path = Path(work) / "partial_diagnostics.json"
+    try:
+        current = obj(read(path))
+    except (OSError, ValueError):
+        current = {}
+    data = {
+        "case_id": "",
+        "stage": stage,
+        "internal_status": "partial",
+        "strict_contract_omitted_case_id": False,
+        "strict_contract_omitted_status": False,
+        "case_json_status": "unknown",
+        "task_md_status": "unknown",
+        "sources_count": 0,
+        "records_count": 0,
+        "pending_records": [],
+        "partial_skeleton": False,
+        "blocking_issues": [],
+        "advisory_issues": [],
+        "next_actions": [],
+    }
+    for key in list(data):
+        if key in current and key not in ("stage", "internal_status"):
+            data[key] = current[key]
+    data.update(extra)
+    data["blocking_issues"] = unique(str(x) for x in seq(data.get("blocking_issues")))
+    data["advisory_issues"] = unique(str(x) for x in seq(data.get("advisory_issues")))
+    data["pending_records"] = [str(x) for x in seq(data.get("pending_records"))]
+    data["next_actions"] = [str(x) for x in seq(data.get("next_actions"))]
+    write(path, data)
+    return data
+
+
 class TraceLogger:
     def __init__(self, work):
         self.path = work / "tool_trace.jsonl"
@@ -161,7 +369,18 @@ def run(main, args):
             write(args.output / "tool_trace.json", log.rows())
         except ValueError:
             code = 2
-    print(body)
+    shown = body
+    limit = getattr(args, "max_chars", 3500)
+    if isinstance(limit, int) and limit > 0 and len(body) > limit:
+        try:
+            parsed = json.loads(body)
+        except ValueError:
+            parsed = None
+        if isinstance(parsed, (dict, list)):
+            shown = dumps(bounded_json(parsed, limit))
+        else:
+            shown = body[:limit] + "\n…(truncated)"
+    print(shown)
     return code
 
 
@@ -174,10 +393,10 @@ def recover(args, reason):
     for path in [args.work / "candidate.json", args.output / "result.json"]:
         try:
             data = read(path)
-            if not data:
+            if not isinstance(data, dict) or not data:
                 continue
             obj = data["result"] if path.name == "candidate.json" else data
-            if not isinstance(obj, dict) or "case_id" not in obj:
+            if not isinstance(obj, dict) or not obj:
                 continue
             downgrade(obj, [reason], schema)
             write(args.output / "result.json", obj)
@@ -185,7 +404,19 @@ def recover(args, reason):
         except (ValueError, KeyError, TypeError):
             continue
     write(args.work / "gate_report.json", issues([reason]))
-    write(args.output / "final_reply_brief.md", "partial\n" + reason + "\n")
+    update_diagnostics(
+        args.work,
+        "recover",
+        blocking_issues=[reason],
+        next_actions=["Inspect blocking reason, rerun the earliest affected step, keep partial artifacts."],
+    )
+    brief = (
+        "# partial\n"
+        + "门禁未过: " + oneline(reason, 300) + "\n"
+        + "产物: result.json · report.md · evidence_matrix.csv · subquestion_trace.csv · "
+        + "tool_trace.json · final_reply_brief.md | 诊断: $W/partial_diagnostics.json\n"
+    )
+    write(args.output / "final_reply_brief.md", brief[:1100])
 
 
 def set_status(obj, schema, partial=False):
@@ -194,11 +425,24 @@ def set_status(obj, schema, partial=False):
     if schema.get("additionalProperties") is False and "status" not in props:
         obj.pop("status", None)
         return
-    choices = props.get("status", {}).get("enum")
+    resolved = resolve_spec(props.get("status") or {}, schema)
+    spec = resolved if isinstance(resolved, dict) else {}
+    choices = spec.get("enum")
+    if choices is None and "const" in spec:
+        choices = [spec["const"]]
+    if choices is None:
+        for op in ("anyOf", "oneOf"):
+            for branch in seq(spec.get(op)):
+                branch = resolve_spec(branch, schema)
+                branch = branch if isinstance(branch, dict) else {}
+                if isinstance(branch.get("enum"), list):
+                    choices = (choices or []) + branch["enum"]
+                elif "const" in branch:
+                    choices = (choices or []) + [branch["const"]]
     aliases = (
-        ("partial", "incomplete", "failed", "error")
+        ("partial", "incomplete", "degraded", "partial_success", "warning", "needs_review", "pending", "failed", "error")
         if partial
-        else ("complete", "completed", "ok", "success", "done")
+        else ("complete", "completed", "ok", "success", "done", "passed")
     )
     if choices is not None:
         spellings = {v.lower(): v for v in choices if isinstance(v, str)}
@@ -213,8 +457,15 @@ def set_status(obj, schema, partial=False):
     obj["status"] = aliases[0]
 
 
+def is_case_id_allowed(schema):
+    props = schema.get("properties") or {}
+    return schema.get("additionalProperties") is not False or not props or "case_id" in props
+
+
 def downgrade(obj, failures, schema):
     set_status(obj, schema, partial=True)
+    if not is_case_id_allowed(schema):
+        obj.pop("case_id", None)
     if schema.get("additionalProperties") is not False or "blocking_issues" in (schema.get("properties") or {}):
         obj["blocking_issues"] = unique(list(obj.get("blocking_issues") or []) + failures)
 
@@ -301,6 +552,7 @@ PDF_BACKENDS = {
 
 def extract(path, log, stdlib_only=False):
     raw = path.read_bytes()
+    use_stdlib = bool(stdlib_only or os.environ.get("SLR_STDLIB_ONLY") == "1")
     if path.suffix.lower() != ".pdf":
         if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
             body = raw.decode("utf-16")
@@ -316,7 +568,7 @@ def extract(path, log, stdlib_only=False):
                 pass
         raise ValueError("undecodable text")
     encrypted = b"/Encrypt" in raw
-    for i, (engine, script) in enumerate([] if stdlib_only else PDF_BACKENDS.items(), 1):
+    for i, (engine, script) in enumerate([] if use_stdlib else PDF_BACKENDS.items(), 1):
         cmd = ["pdftotext", "-enc", "UTF-8", str(path), "-"]
         if script:
             cmd = [
@@ -530,6 +782,7 @@ ANNOTATIONS.update(
     [
         "$defs",
         "definitions",
+        "$ref",
         "anyOf",
         "oneOf",
         "allOf",
@@ -541,28 +794,40 @@ ANNOTATIONS.update(
 )
 
 
-def resolve_refs(node, root, notes, stack=()):
-    if isinstance(node, list):
-        return [resolve_refs(x, root, notes, stack) for x in node]
-    if not isinstance(node, dict):
-        return node
-    ref = node.get("$ref")
-    extra = {}
-    if ref:
-        if not ref.startswith("#/") or ref in stack:
-            raise ValueError("Unsupported reference " + ref)
+def resolve_spec(spec, root, active=()):
+    """Lazy same-level `$ref` resolution. Children/items are resolved on demand."""
+    while isinstance(spec, dict) and "$ref" in spec:
+        ref = spec.get("$ref")
+        if not isinstance(ref, str) or not ref.startswith("#/") or ref in active:
+            return False
         target = root
-        for bit in ref[2:].split("/"):
-            target = target[bit.replace("~1", "/").replace("~0", "~")]
-        extra = resolve_refs(target, root, notes, stack + (ref,))
-    return {
-        **extra,
-        **{
-            k: resolve_refs(v, root, notes, stack)
-            for k, v in node.items()
-            if k not in ("$ref", "$defs", "definitions")
-        },
-    }
+        try:
+            for bit in ref[2:].split("/"):
+                target = target[bit.replace("~1", "/").replace("~0", "~")]
+        except (KeyError, IndexError, TypeError):
+            return False
+        if isinstance(target, bool):
+            return target
+        if not isinstance(target, dict):
+            return False
+        spec = {**target, **{k: v for k, v in spec.items() if k != "$ref"}}
+        active = active + (ref,)
+    return spec
+
+
+def unwrap_contract(wrapped, outer):
+    """Merge enclosing `$defs`/`definitions` into a wrapped contract body."""
+    if isinstance(wrapped, str):
+        try:
+            wrapped = json.loads(wrapped)
+        except ValueError:
+            pass
+    if isinstance(wrapped, dict):
+        wrapped = wrapped.copy()
+        for name in ("$defs", "definitions"):
+            if name in outer:
+                wrapped[name] = {**obj(outer[name]), **obj(wrapped.get(name))}
+    return wrapped
 
 
 def contract(raw, notes):
@@ -604,18 +869,7 @@ def contract(raw, notes):
                     and raw[key] not in TYPES
                 )
             ):
-                wrapped = raw[key]
-                # Resolve local references only after preserving all enclosing definitions.
-                if isinstance(wrapped, str):
-                    try:
-                        wrapped = json.loads(wrapped)
-                    except ValueError:
-                        pass
-                if isinstance(wrapped, dict):
-                    wrapped = wrapped.copy()
-                    for name in ("$defs", "definitions"):
-                        if name in raw:
-                            wrapped[name] = {**obj(raw[name]), **obj(wrapped.get(name))}
+                wrapped = unwrap_contract(raw[key], raw)
                 inner = contract(wrapped, notes)
                 for k in ("required", "additionalProperties"):
                     if k in raw:
@@ -623,7 +877,12 @@ def contract(raw, notes):
                 return inner
         if "text_spec" in raw:
             return contract(str(raw["text_spec"]), notes)
-    raw = resolve_refs(raw, raw, notes)
+    resolved = resolve_spec(raw, raw)
+    if resolved is False:
+        notes.append("Unsupported reference " + str(raw.get("$ref")))
+        raw = {k: v for k, v in raw.items() if k != "$ref"}
+    elif isinstance(resolved, dict):
+        raw = resolved
     props = raw.get("properties") or raw.get("fields") or raw.get("required_fields")
     if "properties" in raw:
         props = obj(raw["properties"])
@@ -654,6 +913,8 @@ def contract(raw, notes):
 def shape(spec, notes, key):
     if isinstance(spec, str) and spec in TYPES:
         return {"type": spec}
+    if isinstance(spec, bool):
+        return spec
     if not isinstance(spec, dict):
         notes.append(f"{key}: descriptive field, check manually")
         return {}
@@ -672,7 +933,26 @@ def shape(spec, notes, key):
     return out
 
 
-def validate(value, spec, notes, path="$"):
+def validate(value, spec, notes, path="$", root=None, active=()):
+    if root is None:
+        root = spec if isinstance(spec, dict) else {}
+    while isinstance(spec, dict) and "$ref" in spec:
+        ref = spec.get("$ref")
+        if not isinstance(ref, str) or not ref.startswith("#/") or ref in active:
+            return [path + ": unsupported reference " + str(ref)]
+        target = root
+        try:
+            for bit in ref[2:].split("/"):
+                target = target[bit.replace("~1", "/").replace("~0", "~")]
+        except (KeyError, IndexError, TypeError):
+            return [path + ": unsupported reference " + str(ref)]
+        if isinstance(target, bool):
+            spec = target
+            break
+        if not isinstance(target, dict):
+            return [path + ": unsupported reference " + str(ref)]
+        spec = {**target, **{k: v for k, v in spec.items() if k != "$ref"}}
+        active = active + (ref,)
     if isinstance(spec, bool):
         return [] if spec else [path + ": disallowed"]
     spec = obj(spec)
@@ -696,7 +976,7 @@ def validate(value, spec, notes, path="$"):
     for op in ("anyOf", "oneOf", "allOf"):
         if op in spec:
             branches = seq(spec[op])
-            n = sum(not validate(value, b, notes, path) for b in branches)
+            n = sum(not validate(value, b, notes, path, root, active) for b in branches)
             if not {"oneOf": n == 1, "anyOf": n > 0, "allOf": n == len(branches)}[op]:
                 errors.append(path + ": " + op)
     if isinstance(value, str):
@@ -719,14 +999,14 @@ def validate(value, spec, notes, path="$"):
                 errors.append(f"{path}.{k}: missing")
         for k, v in value.items():
             if k in props:
-                errors.extend(validate(v, props[k], notes, path + "." + k))
+                errors.extend(validate(v, props[k], notes, path + "." + k, root))
             elif spec.get("additionalProperties") is False:
                 errors.append(f"{path}.{k}: unexpected")
     if isinstance(value, list):
         if len(value) < bound("minItems", 0):
             errors.append(path + ": minItems")
         for i, v in enumerate(value):
-            errors.extend(validate(v, spec.get("items", {}), notes, f"{path}[{i}]"))
+            errors.extend(validate(v, spec.get("items", {}), notes, f"{path}[{i}]", root))
     if isinstance(value, str) and len(value) < bound("minLength", 0):
         errors.append(path + ": minLength")
     if type(value) in (int, float) and not bound("minimum", value) <= value <= bound(

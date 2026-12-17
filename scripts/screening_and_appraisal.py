@@ -8,6 +8,8 @@ from common import (
     body_structure,
     compact,
     fingerprint,
+    has_placeholder,
+    is_empty_skeleton,
     issues,
     obj,
     parser,
@@ -17,6 +19,7 @@ from common import (
     rows,
     run,
     seq,
+    update_diagnostics,
     write,
 )
 from protocol_validator import clauses, criteria_hash
@@ -27,6 +30,94 @@ ADVANCE = {"advance_to_fulltext", "uncertain_r1"}
 R1 = ADVANCE | {"exclude_r1", "duplicate_r1"}
 R2 = {"include", "exclude_r2", "duplicate_r2", "fulltext_unavailable", "uncertain_r2"}
 QUALITY = ("high", "moderate", "low")
+SCREEN_FILL = (
+    "r1_decision r1_clauses r1_reason r1_anchor r1_quote r2_decision r2_reason r2_anchor "
+    "r2_quote adjudicator_decision adjudication_rationale"
+).split()
+APP_FILL = ("appraisal_tool", "domains", "overall_quality")
+CLAIM_FILL = ("text", "rationale", "boundary", "quality_impact", "citations")
+CONFLICT_FILL = ("left", "right", "difference", "explanation", "adjudication", "residual")
+GAP_FILL = ("subquestion", "query", "exclusion", "missing", "boundary", "next_test")
+
+
+def filled(items, fields):
+    return [r for r in rows(items) if not is_empty_skeleton(r, fields)]
+
+
+def merge_parts(work):
+    """Merge evidence.part-*.json into review_evidence.json; filled rows win."""
+    try:
+        base = read(work / "review_evidence.json")
+    except (OSError, ValueError):
+        base = None
+    base = dict(base) if isinstance(base, dict) else {}
+    screening, order = {}, []
+
+    def add_screen(row):
+        rid = str(row.get("record_id") or "")
+        if not rid:
+            return
+        if rid not in screening:
+            screening[rid] = row
+            order.append(rid)
+            return
+        old = screening[rid]
+        if is_empty_skeleton(row, SCREEN_FILL) and not is_empty_skeleton(old, SCREEN_FILL):
+            return
+        screening[rid] = row
+
+    lists = {
+        "quality_appraisals": ("record_id", APP_FILL),
+        "claims": ("id", CLAIM_FILL),
+        "conflicts": ("id", CONFLICT_FILL),
+        "gaps": ("id", GAP_FILL),
+    }
+    merged = {key: {} for key in lists}
+    texts = {"uncertainty": [], "change_records": []}
+
+    def add_other(key, item):
+        if key in lists:
+            ident, fields = lists[key]
+            if not isinstance(item, dict) or is_empty_skeleton(item, fields):
+                return
+            ident_value = str(item.get(ident) or "")
+            if not ident_value:
+                return
+            old = merged[key].get(ident_value)
+            if old is not None and is_empty_skeleton(item, fields) and not is_empty_skeleton(old, fields):
+                return
+            merged[key][ident_value] = item
+        elif key in texts:
+            if isinstance(item, str) and item.strip() and item not in texts[key]:
+                texts[key].append(item)
+
+    sources = [base]
+    for path in sorted(work.glob("evidence.part-*.json")):
+        try:
+            part = read(path)
+        except (OSError, ValueError):
+            continue
+        if isinstance(part, dict):
+            sources.append(part)
+    for source in sources:
+        for row in rows(source.get("screening")):
+            add_screen(row)
+        for key in list(lists) + list(texts):
+            for item in seq(source.get(key)):
+                add_other(key, item)
+        for key in ("criteria_version", "criteria_sha256"):
+            if not base.get(key) and source.get(key):
+                base[key] = source[key]
+    if order:
+        base["screening"] = [screening[rid] for rid in order]
+    for key in lists:
+        if merged[key]:
+            base[key] = list(merged[key].values())
+    for key in texts:
+        if texts[key]:
+            base[key] = texts[key]
+    write(work / "review_evidence.json", base)
+    return base
 
 
 def required(row, keys):
@@ -133,8 +224,15 @@ def claim_line(c):
     return compact(f"- {c.get('text')} [{c.get('id')}] {links}")
 
 
-def audit(data, plan, p):
+def audit(data, plan, p, allow_partial=False):
     errors, notes = list(plan.get("blocking_issues") or []), []
+    blocking_details = []
+    matched, hit_path = has_placeholder(p)
+    if matched:
+        errors.append("Placeholder text rejected at " + hit_path)
+        blocking_details.append(
+            dict(path=hit_path, fix_hint="Replace the placeholder with verified content and rerun this step.")
+        )
 
     def check(ok, message):
         if not ok:
@@ -182,6 +280,12 @@ def audit(data, plan, p):
 
     def index(key, ident="record_id", pattern=None):
         items = rows(p.get(key))
+        fill_fields = {
+            "quality_appraisals": APP_FILL, "claims": CLAIM_FILL,
+            "conflicts": CONFLICT_FILL, "gaps": GAP_FILL,
+        }.get(key)
+        if fill_fields:
+            items = [r for r in items if not is_empty_skeleton(r, fill_fields)]
         result = {str(r.get(ident) or ""): r for r in items}
         check(
             len(items) == len(result)
@@ -199,8 +303,15 @@ def audit(data, plan, p):
     matrix, pairs, disagreements = [], [], 0
     included, excluded = {}, set()
     seen_included = {}
+    pending = []
     for rid, record in records.items():
         s = screens.get(rid, {})
+        if is_empty_skeleton(s, SCREEN_FILL):
+            if allow_partial:
+                pending.append(rid)
+            else:
+                errors.append(rid + ": unscreened skeleton row (r1_decision empty)")
+            continue
         d1, d2 = str(s.get("r1_decision") or ""), str(s.get("r2_decision") or "")
         status = s.get("r2_status")
         advanced = d1 in ADVANCE
@@ -362,7 +473,8 @@ def audit(data, plan, p):
         )
 
     prisma, conserved = flow(matrix, len(records))
-    check(conserved, "PRISMA conservation")
+    if not pending:
+        check(conserved, "PRISMA conservation")
     if p.get("prisma_summary") is not None:
         check(
             isinstance(p["prisma_summary"], dict)
@@ -558,6 +670,8 @@ def audit(data, plan, p):
             linked_claims=links[rid],
         )
     check(any(present(x) for x in seq(p.get("uncertainty"))), "Missing uncertainty")
+    if pending:
+        errors.append("Incomplete partial screening: pending records " + str(sorted(pending)))
     return dict(
         payload=p,
         criteria_version=p.get("criteria_version"),
@@ -570,15 +684,20 @@ def audit(data, plan, p):
         verified=verified,
         verified_anchors=sorted(verified_anchors),
         fragile_claims=sorted(fragile),
+        pending_records=sorted(pending),
+        partial_skeleton=bool(pending),
+        blocking_details=blocking_details,
         **issues(errors, notes),
     )
 
 
 def main(a, log):
+    if a.merge_parts:
+        merge_parts(a.work)
     data, plan, p = [
         read(a.work / name) for name in ("corpus_digest.json", "protocol.json", "review_evidence.json")
     ]
-    result = audit(data, plan, obj(p))
+    result = audit(data, plan, obj(p), allow_partial=a.allow_partial_skeleton)
     if read(a.work / "criteria_lock.json") != plan.get("eligibility_criteria"):
         result["blocking_issues"].append("Gate 2: frozen criteria changed")
     write(a.work / "audit.json", result)
@@ -586,6 +705,14 @@ def main(a, log):
         a.work / "verified_claims_snippet.md",
         "\n".join(claim_line(c) for c in rows(obj(p).get("claims")) if c.get("id") in result["verified"])
         + "\n",
+    )
+    update_diagnostics(
+        a.work, "screening",
+        blocking_issues=result["blocking_issues"],
+        advisory_issues=result["advisory_issues"],
+        pending_records=result["pending_records"],
+        partial_skeleton=result["partial_skeleton"],
+        next_actions=["Write $W/draft.md, then run contract_compiler.py --scaffold-draft --append-missing-claims."],
     )
     return {
         k: result[k]
@@ -600,4 +727,8 @@ def main(a, log):
 
 
 if __name__ == "__main__":
-    raise SystemExit(run(main, parser(__doc__).parse_args()))
+    p = parser(__doc__)
+    p.add_argument("--merge-parts", action="store_true")
+    p.add_argument("--allow-partial-skeleton", action="store_true")
+    p.add_argument("--max-chars", type=int, default=3500)
+    raise SystemExit(run(main, p.parse_args()))

@@ -6,6 +6,8 @@ import re
 from common import (
     dumps,
     fingerprint,
+    has_placeholder,
+    is_empty_skeleton,
     issues,
     obj,
     parser,
@@ -15,7 +17,9 @@ from common import (
     run,
     seq,
     sha,
+    strip_guides,
     unique,
+    update_diagnostics,
     write,
 )
 from inspect_corpus import select
@@ -159,7 +163,17 @@ def waves(nodes):
 def build(data, raw, old=None, log=None):
     digest = fingerprint(data)
     notes, errors = [], []
-    nodes = rows(raw.get("local_search_subquestions"))
+    if not isinstance(raw, dict):
+        errors.append("Gate 2: review_protocol.json missing or not a JSON object")
+        raw = {}
+    raw = strip_guides(raw)
+    matched, hit_path = has_placeholder(raw)
+    if matched:
+        errors.append("Gate 2: placeholder text rejected at " + hit_path)
+    nodes = [
+        n for n in rows(raw.get("local_search_subquestions"))
+        if not is_empty_skeleton(n, ("question", "target", "queries", "stop"))
+    ]
     dec = obj(raw.get("question_decomposition"))
     elements = obj(dec.get("elements")) or {k: v for k, v in dec.items() if k != "framework"}
     if (
@@ -168,13 +182,22 @@ def build(data, raw, old=None, log=None):
         or sum(present(x) for x in elements.values()) < 2
     ):
         errors.append("Need question and at least two framework elements")
-    strategies = rows(raw.get("prospective_protocol"))
+    strategies = [
+        s for s in rows(raw.get("prospective_protocol"))
+        if not is_empty_skeleton(
+            s, ("database", "fields", "query_string", "boolean_blocks", "time_window", "languages", "execution_note")
+        )
+    ]
     if len({str(s.get("database")).strip().lower() for s in strategies}) < 2 or len(
         {str(s.get("strategy_id")) for s in strategies}
     ) != len(strategies):
         errors.append("Need multiple databases and unique strategy IDs")
     vocabulary = set()
     for s in strategies:
+        s["boolean_blocks"] = [
+            b for b in rows(s.get("boolean_blocks"))
+            if not is_empty_skeleton(b, ("concept", "intent", "field_tag", "controlled_terms", "synonyms"))
+        ]
         lint(s, errors)
         blocks = rows(s.get("boolean_blocks"))
         concepts = {str(b.get("concept") or "").casefold() for b in blocks}
@@ -198,6 +221,12 @@ def build(data, raw, old=None, log=None):
                 str(node.get("id")) + ": map local queries to boolean blocks via concept_mapping"
             )
     c = obj(raw.get("eligibility_criteria"))
+    for key in ("inclusion_clauses", "exclusion_clauses"):
+        if isinstance(c.get(key), list):
+            c[key] = [
+                r for r in rows(c.get(key))
+                if not is_empty_skeleton(r, ("dimension", "rule", "operational_test"))
+            ]
     version_check(c, old, errors)
     try:
         order = waves(nodes)
@@ -271,11 +300,37 @@ def build(data, raw, old=None, log=None):
 
 def main(a, log):
     lock = a.work / "criteria_lock.json"
-    raw = read(a.work / "review_protocol.json")
-    plan = build(read(a.work / "corpus_digest.json"), raw, read(lock), log)
+    try:
+        raw = read(a.work / "review_protocol.json")
+    except (OSError, ValueError) as exc:
+        raw = None
+    try:
+        data = read(a.work / "corpus_digest.json")
+    except (OSError, ValueError):
+        data = None
+    try:
+        old = read(lock)
+    except (OSError, ValueError):
+        old = None
+    plan = build(obj(data), raw, old, log)
     if not plan["blocking_issues"]:
         write(lock, plan["eligibility_criteria"])
+        for path in [a.work / "review_evidence_skeleton.json", *sorted(a.work.glob("evidence.part-*.json"))]:
+            try:
+                skeleton = read(path)
+            except (OSError, ValueError):
+                continue
+            if isinstance(skeleton, dict) and not skeleton.get("criteria_sha256"):
+                skeleton["criteria_version"] = plan["criteria_version"]
+                skeleton["criteria_sha256"] = plan["criteria_sha256"]
+                write(path, skeleton)
     write(a.work / "protocol.json", plan)
+    update_diagnostics(
+        a.work, "protocol",
+        blocking_issues=plan["blocking_issues"],
+        advisory_issues=plan["advisory_issues"],
+        next_actions=["Fill review_evidence_skeleton.json and save as $W/review_evidence.json."],
+    )
     return {
         k: plan[k]
         for k in (
@@ -293,4 +348,6 @@ def main(a, log):
 
 
 if __name__ == "__main__":
-    raise SystemExit(run(main, parser(__doc__).parse_args()))
+    p = parser(__doc__)
+    p.add_argument("--max-chars", type=int, default=3500)
+    raise SystemExit(run(main, p.parse_args()))

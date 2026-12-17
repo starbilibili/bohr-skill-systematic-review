@@ -4,6 +4,8 @@ import re
 
 from common import (
     fingerprint,
+    has_placeholder,
+    is_case_id_allowed,
     issues,
     obj,
     parser,
@@ -12,6 +14,7 @@ from common import (
     run,
     set_status,
     sha,
+    update_diagnostics,
     validate,
     write,
 )
@@ -99,11 +102,17 @@ def main(a, log):
                 path = a.input / src["path"]
                 if path.is_symlink() or sha(path.read_bytes()) != src["sha256"]:
                     return False
+        if is_case_id_allowed(schema):
+            identity_ok = result.get("case_id") == data["case_id"]
+        else:
+            identity_ok = "case_id" not in result and candidate.get(
+                "case_id", result.get("case_id")
+            ) == data["case_id"]
         return (
             data["input_files"] == input_files(a.input)
             and sha((a.input / "case.json").read_bytes()) == data["case_sha256"]
             and (sha(task.read_bytes()) if task.is_file() else None) == data["task_sha256"]
-            and result["case_id"] == data["case_id"]
+            and identity_ok
             and plan["digest"] == fingerprint(data)
             and candidate["audit_sha256"] == fingerprint(review)
             and review["protocol_sha256"] == fingerprint(plan)
@@ -117,6 +126,8 @@ def main(a, log):
         return (
             c == plan["eligibility_criteria"]
             and not plan["blocking_issues"]
+            and not has_placeholder(read(a.work / "review_protocol.json"))[0]
+            and not has_placeholder(read(a.work / "review_evidence.json"))[0]
             and all(
                 x.get("criteria_sha256") == criteria_hash(c)
                 and x.get("criteria_version") == c["criteria_version"]
@@ -156,7 +167,8 @@ def main(a, log):
         claims = rows(review["payload"].get("claims"))
         summary = result.get("main_result")
         return (
-            valid_draft(
+            not has_placeholder(body)[0]
+            and valid_draft(
                 (a.work / "draft.md").read_text(encoding="utf-8"),
                 claims,
                 allowed,
@@ -187,6 +199,7 @@ def main(a, log):
             and review["payload"].get("uncertainty")
             and result.get("uncertainty", True)
             and actual("final_reply_brief.md").strip()
+            and len(actual("final_reply_brief.md")) <= 1100
             and read(a.output / "result.json") in (pending, result)
             and assemble(data, plan, review, draft, candidate["append"]) == candidate
         )
@@ -194,6 +207,15 @@ def main(a, log):
     gate(8, complete, "prospective isolation, uncertainty, brief or publication state")
     summary = dict(gates=gates, **issues(failures, notes))
     write(a.work / "gate_report.json", summary)
+    if failures:
+        update_diagnostics(
+            a.work, "audit",
+            case_id=data.get("case_id", ""),
+            blocking_issues=failures,
+            advisory_issues=notes,
+            strict_contract_omitted_case_id=not is_case_id_allowed(schema),
+            next_actions=["Rerun the earliest affected step; all six output artifacts are preserved."],
+        )
     if failures:
         # If the candidate itself was damaged, use the intact publication when
         # it still agrees with the original audit and current source draft.
@@ -217,4 +239,6 @@ def main(a, log):
 
 
 if __name__ == "__main__":
-    raise SystemExit(run(main, parser(__doc__).parse_args()))
+    p = parser(__doc__)
+    p.add_argument("--max-chars", type=int, default=3500)
+    raise SystemExit(run(main, p.parse_args()))

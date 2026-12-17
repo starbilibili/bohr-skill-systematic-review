@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Partial diagnostics safety net written to $W/partial_diagnostics.json",
+  "type": "object",
+  "required": [
+    "case_id",
+    "stage",
+    "internal_status",
+    "strict_contract_omitted_case_id",
+    "strict_contract_omitted_status",
+    "case_json_status",
+    "task_md_status",
+    "sources_count",
+    "records_count",
+    "pending_records",
+    "partial_skeleton",
+    "blocking_issues",
+    "advisory_issues",
+    "next_actions"
+  ],
+  "properties": {
+    "case_id": { "type": "string" },
+    "stage": { "type": "string" },
+    "internal_status": { "type": "string", "enum": ["partial"] },
+    "strict_contract_omitted_case_id": { "type": "boolean" },
+    "strict_contract_omitted_status": { "type": "boolean" },
+    "case_json_status": { "type": "string" },
+    "task_md_status": { "type": "string" },
+    "sources_count": { "type": "integer", "minimum": 0 },
+    "records_count": { "type": "integer", "minimum": 0 },
+    "pending_records": { "type": "array", "items": { "type": "string" } },
+    "partial_skeleton": { "type": "boolean" },
+    "blocking_issues": { "type": "array", "items": { "type": "string" } },
+    "advisory_issues": { "type": "array", "items": { "type": "string" } },
+    "next_actions": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": true
+}
