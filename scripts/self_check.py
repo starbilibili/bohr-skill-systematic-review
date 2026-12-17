@@ -206,6 +206,36 @@ def probe_v2(tmp, stdlib):
             errors.append("bounded_json fixed-point probe too slow")
     except Exception as exc:
         errors.append("bounded_json fixed-point raised " + str(exc))
+    try:
+        from common import contract, is_case_id_allowed
+
+        notes = []
+        bool_schema = contract(
+            {"type": "object", "properties": {"a": {"type": "string"}, "b": True, "c": False},
+             "required": ["a"]},
+            notes,
+        )
+        if bool_schema.get("required") != ["a"] or bool_schema["properties"].get("b") is not True:
+            errors.append("bool subschema contract projection")
+        allof_schema = contract(
+            {
+                "$defs": {"base": {"type": "object", "additionalProperties": False,
+                                   "properties": {"review": {"type": "object"}}, "required": ["review"]}},
+                "allOf": [{"$ref": "#/$defs/base"},
+                          {"properties": {"x": {"type": "string"}}, "required": ["x"]}],
+            },
+            notes,
+        )
+        if (
+            sorted(allof_schema.get("properties") or {}) != ["review", "x"]
+            or allof_schema.get("additionalProperties") is not False
+            or is_case_id_allowed(allof_schema)
+        ):
+            errors.append("allOf projection flatten")
+        if validate({"review": {}, "x": "v"}, allof_schema, [], root=allof_schema):
+            errors.append("allOf projection validate")
+    except Exception as exc:
+        errors.append("contract projection raised " + str(exc))
     for value, expected in (
         ("TODO", True), ("TBD", True), ("placeholder", True), ("待填", True), ("占位符", True),
         ("El ensayo evaluó todo el campus.", False), ("sobre todo en verano", False),

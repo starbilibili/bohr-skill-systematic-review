@@ -379,12 +379,13 @@ def assemble(data, plan, audit, body, append):
     if "status" in overrides and ("status" not in result or overrides["status"] != result["status"]):
         failures.append("Protected field status")
     for k in required:
+        resolved_prop = resolve_spec(props[k], schema) if k in props else None
         if (
             k not in result
             and k in props
             and not validate(None, props[k], [], k, schema)
-            and isinstance(props[k], dict)
-            and any(key in props[k] for key in ("nullable", "type", "oneOf", "anyOf", "enum", "const"))
+            and isinstance(resolved_prop, dict)
+            and any(key in resolved_prop for key in ("nullable", "type", "oneOf", "anyOf", "enum", "const"))
         ):
             result[k] = None
             notes.append(k + ": explicitly nullable")

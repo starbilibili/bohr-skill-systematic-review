@@ -1,6 +1,7 @@
 """Return exact reading-order segments with stable anchors and monotonic paging."""
 
 import re
+import shlex
 
 from common import dumps, fingerprint, issues, parser, read, run
 
@@ -112,7 +113,10 @@ def item_page(a, items, mode, flag, base=None):
             out["next_cmd"] = (
                 f'python3 -B "$S/scripts/inspect_corpus.py" --work "$W" {flag} '
                 f"--offset {next_offset} --char-offset {next_char_offset} --max-chars {a.max_chars}"
+                + (f" --limit {a.limit}" if a.limit != 60 else "")
             )
+        if a.max_chars > 0 and len(dumps(out)) > a.max_chars:
+            out.pop("next_cmd", None)
         return out
 
     if a.max_chars <= 0:
@@ -171,7 +175,17 @@ def main(a, log):
             lo, hi = r.get("record_span") or (0, len(source))
             allowed.update(x["anchor"] for x in source[lo:hi])
         rows = [r for r in rows if r["anchor"] in allowed]
-    flag = "--search " + (a.search or "''")
+    parts = ["--search", shlex.quote(a.search or "")]
+    for name, values in (("source", a.source), ("record", a.record), ("cluster", a.cluster)):
+        for value in values or []:
+            parts.extend(["--" + name, shlex.quote(value)])
+    if a.regex:
+        parts.append("--regex")
+    if a.references:
+        parts.append("--references")
+    if a.subquestion:
+        parts.extend(["--subquestion", shlex.quote(a.subquestion)])
+    flag = " ".join(parts)
     return item_page(a, rows, "matches", flag, base=dict(digest=fingerprint(data))), 0
 
 

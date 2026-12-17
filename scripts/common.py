@@ -871,9 +871,10 @@ def contract(raw, notes):
             ):
                 wrapped = unwrap_contract(raw[key], raw)
                 inner = contract(wrapped, notes)
-                for k in ("required", "additionalProperties"):
-                    if k in raw:
-                        inner[k] = raw[k]
+                if "required" in raw:
+                    inner["required"] = unique(seq(inner.get("required")) + seq(raw["required"]))
+                if "additionalProperties" in raw:
+                    inner["additionalProperties"] = raw["additionalProperties"]
                 return inner
         if "text_spec" in raw:
             return contract(str(raw["text_spec"]), notes)
@@ -883,6 +884,28 @@ def contract(raw, notes):
         raw = {k: v for k, v in raw.items() if k != "$ref"}
     elif isinstance(resolved, dict):
         raw = resolved
+    if isinstance(raw.get("allOf"), list) and raw["allOf"]:
+        merged_props, merged_required, merged_closed = {}, [], False
+
+        def flatten(node, depth=0):
+            nonlocal merged_closed
+            node = resolve_spec(node, raw)
+            if not isinstance(node, dict) or depth > 16:
+                return
+            for branch in seq(node.get("allOf")):
+                flatten(branch, depth + 1)
+            for key, value in obj(node.get("properties")).items():
+                merged_props.setdefault(key, value)
+            merged_required.extend(seq(node.get("required")))
+            if node.get("additionalProperties") is False:
+                merged_closed = True
+
+        flatten(raw)
+        raw = dict(raw)
+        raw["properties"] = {**merged_props, **obj(raw.get("properties"))}
+        raw["required"] = unique(merged_required + seq(raw.get("required")))
+        if merged_closed:
+            raw["additionalProperties"] = False
     props = raw.get("properties") or raw.get("fields") or raw.get("required_fields")
     if "properties" in raw:
         props = obj(raw["properties"])
@@ -899,7 +922,9 @@ def contract(raw, notes):
     for k in sorted(raw.keys() - ANNOTATIONS - {"fields", "required_fields"} - props.keys()):
         notes.append("Unverified annotation: " + k)
     props = {k: shape(v, notes, k) for k, v in props.items()}
-    required = seq(raw.get("required")) + [k for k, v in props.items() if v.get("required") is True]
+    required = seq(raw.get("required")) + [
+        k for k, v in props.items() if isinstance(v, dict) and v.get("required") is True
+    ]
     if "required_fields" in raw:
         required += list(props)
     return dict(
@@ -976,6 +1001,21 @@ def validate(value, spec, notes, path="$", root=None, active=()):
     for op in ("anyOf", "oneOf", "allOf"):
         if op in spec:
             branches = seq(spec[op])
+            if op == "allOf" and isinstance(value, dict) and obj(spec.get("properties")):
+                sibling = obj(spec.get("properties"))
+                adjusted = []
+                for branch in branches:
+                    resolved_branch = resolve_spec(branch, root)
+                    if (
+                        isinstance(resolved_branch, dict)
+                        and resolved_branch.get("additionalProperties") is False
+                    ):
+                        resolved_branch = {
+                            **resolved_branch,
+                            "properties": {**obj(resolved_branch.get("properties")), **sibling},
+                        }
+                    adjusted.append(resolved_branch)
+                branches = adjusted
             n = sum(not validate(value, b, notes, path, root, active) for b in branches)
             if not {"oneOf": n == 1, "anyOf": n > 0, "allOf": n == len(branches)}[op]:
                 errors.append(path + ": " + op)

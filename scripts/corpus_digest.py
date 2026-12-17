@@ -206,9 +206,9 @@ def bootstrap(a, log):
         schema = contract(
             case.get("output_contract") or read(ROOT / "schemas/result_fallback.schema.json"), notes
         )
-    except (OSError, ValueError, TypeError, KeyError):
+    except Exception as exc:
         schema = {}
-        errors.append("Fallback schema unreadable")
+        errors.append("Contract/schema unreadable: " + str(exc))
     task = root / "task.md"
     task_text, task_status = "", "missing"
     if task.is_file():

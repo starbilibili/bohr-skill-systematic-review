@@ -298,6 +298,23 @@ def build(data, raw, old=None, log=None):
     )
 
 
+def skeleton_unfilled(skeleton):
+    from screening_and_appraisal import APP_FILL, CLAIM_FILL, CONFLICT_FILL, GAP_FILL, SCREEN_FILL
+
+    sections = (
+        ("screening", SCREEN_FILL),
+        ("quality_appraisals", APP_FILL),
+        ("claims", CLAIM_FILL),
+        ("conflicts", CONFLICT_FILL),
+        ("gaps", GAP_FILL),
+    )
+    for key, fields in sections:
+        for row in seq(skeleton.get(key)):
+            if isinstance(row, dict) and not is_empty_skeleton(row, fields):
+                return False
+    return True
+
+
 def main(a, log):
     lock = a.work / "criteria_lock.json"
     try:
@@ -320,10 +337,15 @@ def main(a, log):
                 skeleton = read(path)
             except (OSError, ValueError):
                 continue
-            if isinstance(skeleton, dict) and not skeleton.get("criteria_sha256"):
-                skeleton["criteria_version"] = plan["criteria_version"]
-                skeleton["criteria_sha256"] = plan["criteria_sha256"]
-                write(path, skeleton)
+            if not isinstance(skeleton, dict):
+                continue
+            if skeleton.get("criteria_sha256") == plan["criteria_sha256"]:
+                continue
+            if skeleton.get("criteria_sha256") and not skeleton_unfilled(skeleton):
+                continue
+            skeleton["criteria_version"] = plan["criteria_version"]
+            skeleton["criteria_sha256"] = plan["criteria_sha256"]
+            write(path, skeleton)
     write(a.work / "protocol.json", plan)
     update_diagnostics(
         a.work, "protocol",
